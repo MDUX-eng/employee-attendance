@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absensi Karyawan</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; display: flex; justify-content: center; padding: 20px; margin: 0; }
+        .container { width: 100%; max-width: 500px; padding: 25px; border: 1px solid #000; background: #fff; text-align: center; box-shadow: 5px 5px 0px #000; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; margin-top: 10px; background: #000; color: #fff; border: none; cursor: pointer; font-weight: bold; font-size: 1em; }
+        button.outline { background: #fff; color: #000; border: 1px solid #000; }
+        button:disabled { opacity: 0.5; cursor: wait; }
+        .hidden { display: none !important; }
+        .info-box { border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; text-align: left; }
+        .status-msg { margin: 15px 0; font-weight: bold; }
+        .msg-ok { color: green; }
+        .msg-err { color: #c00; }
+        .muted { color: #555; font-size: 0.85em; }
+        .review-box { text-align: left; background: #f9f9f9; padding: 15px; border: 1px solid #000; margin: 15px 0; line-height: 1.7; font-size: 0.9em; word-break: break-word; }
+        .loader { border: 4px solid #f3f3f3; border-top: 4px solid #000; border-radius: 50%; width: 30px; height: 30px; animation: spin 1s linear infinite; margin: 10px auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        hr { border: 0; border-top: 1px solid #000; margin: 15px 0; }
+        .badge { display: inline-block; padding: 8px 28px; margin: 5px 0; font-size: 1.5em; font-weight: bold; border: 2px solid #000; letter-spacing: 2px; }
+        .badge.masuk { background: #000; color: #fff; }
+        .badge.pulang { background: #fff; color: #000; }
+        .cam-wrap { position: relative; width: 100%; background: #000; border: 1px solid #000; line-height: 0; }
+        .cam-wrap video { width: 100%; max-height: 60vh; object-fit: cover; }
+        .mirror { transform: scaleX(-1); }
+        .cam-guide { position: absolute; top: 50%; left: 50%; width: 45%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 3px dashed rgba(255,255,255,0.8); pointer-events: none; }
+        #photo-preview { width: 100%; border: 1px solid #000; margin-top: 10px; }
+        .big-icon { width: 90px; height: 90px; line-height: 90px; border-radius: 50%; margin: 10px auto; color: #fff; font-size: 50px; font-weight: bold; }
+        .icon-ok { background: green; }
+        .icon-err { background: #c00; }
+        .tag-sent { display: inline-block; margin-bottom: 5px; padding: 3px 10px; border: 1px solid green; color: green; font-size: 0.8em; font-weight: bold; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        /* Kalibrasi GPS */
+        .calib-title { font-weight: bold; margin: 0 0 5px; }
+        .calib-acc { font-size: 2.6em; font-weight: bold; margin: 5px 0; letter-spacing: 1px; }
+        .quality { display: inline-block; padding: 3px 12px; border: 1px solid #000; font-weight: bold; font-size: 0.85em; }
+        .quality.q-good { border-color: green; color: green; }
+        .quality.q-ok { border-color: #b8860b; color: #b8860b; }
+        .quality.q-bad { border-color: #c00; color: #c00; }
+        .progress { height: 10px; border: 1px solid #000; background: #fff; margin: 15px 0 8px; }
+        .progress > div { height: 100%; width: 0; background: #000; transition: width 0.25s linear; }
+        .tips { text-align: left; border: 1px dashed #000; padding: 10px; margin: 12px 0 0; line-height: 1.5; }
+        /* Hitung mundur sebelum foto */
+        .cam-count { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(0,0,0,0.25); color: #fff; line-height: 1.2; text-shadow: 0 2px 6px rgba(0,0,0,0.8); pointer-events: none; }
+        .cam-count-num { font-size: 6em; font-weight: bold; }
+        .cam-count-name { font-size: 1.2em; font-weight: bold; padding: 0 10px; }
+        .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+        .cam-flash.on { animation: flash 0.35s ease-out; }
+        @keyframes flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- BERANDA -->
+    <section id="screen-home">
+        <h2>Absensi Karyawan</h2>
+
+        <!-- Langkah 1: kalibrasi GPS -->
+        <div id="home-calib">
+            <p class="calib-title">🎯 Kalibrasi GPS</p>
+            <div id="calib-acc" class="calib-acc">--</div>
+            <div id="calib-quality" class="quality">Mencari sinyal...</div>
+            <div class="progress"><div id="calib-bar"></div></div>
+            <p id="calib-info" class="muted">Menunggu sinyal GPS...</p>
+            <div class="tips muted">
+                Agar lokasi akurat: berdiri di area terbuka atau dekat jendela, jangan menutupi bagian atas HP, dan diam sejenak sampai kalibrasi selesai.
+            </div>
+            <button id="btn-calib-done" class="outline" disabled>GUNAKAN LOKASI SEKARANG</button>
+        </div>
+
+        <!-- Langkah 2: validasi ke server -->
+        <div id="home-loading" class="hidden">
+            <div class="loader"></div>
+            <p>Memvalidasi lokasi...</p>
+        </div>
+
+        <div id="home-content" class="hidden">
+            <p id="loc-text" class="status-msg"></p>
+            <p id="loc-detail" class="muted"></p>
+            <button id="btn-scan" class="hidden">📷 SCAN ABSEN</button>
+            <button id="btn-refresh" class="outline">🎯 KALIBRASI ULANG</button>
+        </div>
+    </section>
+
+    <!-- KAMERA -->
+    <section id="screen-camera" class="hidden">
+        <div class="info-box"><strong>Scan ID Card</strong><br><span class="muted" id="cam-loc"></span></div>
+        <div class="cam-wrap">
+            <video id="video" playsinline muted autoplay></video>
+            <div class="cam-guide" id="cam-guide"></div>
+            <div id="cam-count" class="cam-count hidden">
+                <div id="cam-count-name" class="cam-count-name"></div>
+                <div id="cam-count-num" class="cam-count-num"></div>
+            </div>
+            <div id="cam-flash" class="cam-flash"></div>
+        </div>
+        <p id="cam-msg" class="muted"></p>
+        <button class="outline" id="btn-switch-cam">🔄 GANTI KAMERA</button>
+        <button class="outline" id="btn-cancel-cam">BATAL</button>
+    </section>
+
+    <!-- KONFIRMASI -->
+    <section id="screen-confirm" class="hidden">
+        <div id="confirm-loading">
+            <div class="loader"></div>
+            <p class="muted">Mengenali karyawan...</p>
+        </div>
+        <div id="confirm-content" class="hidden">
+            <h2 id="confirm-hello"></h2>
+            <p class="muted">Absen sebagai:</p>
+            <div id="confirm-badge" class="badge"></div>
+            <img id="photo-preview" alt="Foto absen">
+            <div id="confirm-detail" class="review-box"></div>
+            <p id="confirm-error" class="status-msg msg-err hidden"></p>
+            <button id="btn-submit">SUBMIT</button>
+            <div class="btn-row">
+                <button class="outline" id="btn-retake">FOTO ULANG</button>
+                <button class="outline" id="btn-cancel-confirm">BATAL</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- HASIL -->
+    <section id="screen-result" class="hidden">
+        <div id="result-icon" class="big-icon"></div>
+        <div id="result-tag" class="tag-sent hidden">✔ TERKIRIM KE SPREADSHEET</div>
+        <h2 id="result-title"></h2>
+        <div id="result-detail" class="review-box hidden"></div>
+        <p id="result-countdown" class="muted hidden"></p>
+        <div class="btn-row">
+            <button class="outline" id="btn-result-home">SELESAI</button>
+            <button id="btn-result-next">SCAN BERIKUTNYA</button>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    // ===================== PENGATURAN =====================
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwAQgA3Ucf11G2TNprNIv7z4g2xlnNE0jxqWfNdQVk7bfAHnHDWFag-8lGfoxYXtn7FnA/exec";
+    const DEFAULT_CAMERA = "user";     // "user" = kamera depan (selfie + ID card), "environment" = kamera belakang
+    const PHOTO_MAX_SIZE = 960;        // sisi terpanjang foto (pixel)
+    const PHOTO_QUALITY = 0.7;         // kualitas JPEG (0-1), ~100 KB per foto
+    const LOCATION_MAX_AGE_MS = 10 * 60 * 1000;  // lokasi dicek ulang setiap 10 menit
+    const NEXT_SCAN_SECONDS = 5;       // setelah absen sukses, kamera terbuka lagi otomatis (0 = nonaktif)
+    const CAPTURE_DELAY_SECONDS = 3;   // jeda (hitung mundur) setelah QR terbaca sebelum foto diambil (0 = langsung)
+
+    // Kalibrasi GPS
+    const CALIB_TARGET_ACCURACY = 20;  // (meter) kalibrasi selesai otomatis bila akurasi sudah sebaik ini
+    const CALIB_MIN_SECONDS = 3;       // lama minimal kalibrasi (detik)
+    const CALIB_MAX_SECONDS = 20;      // lama maksimal kalibrasi (detik); setelah itu dipakai hasil terbaik
+    const CALIB_MIN_SAMPLES = 3;       // jumlah minimal sampel GPS sebelum boleh selesai otomatis
+    const CALIB_QUICK_SECONDS = 8;     // kalibrasi singkat saat lokasi diperbarui otomatis dari layar kamera
+
+    // ===================== STATE =====================
+    const $ = id => document.getElementById(id);
+    const state = {
+        coords: null,      // { lat, lng, accuracy, time }
+        location: null,    // nama lokasi tervalidasi
+        facing: loadPref("abs_facing") || DEFAULT_CAMERA,
+        stream: null,
+        scanning: false,
+        scanTimer: null,
+        shotTimer: null,   // hitung mundur sebelum foto
+        detector: null,
+        capture: null,     // { qr, lookup (promise identify), counting, frame (canvas), photo, requestId, user }
+        submitting: false,
+        countdown: null,
+        calib: null,       // kalibrasi GPS yang sedang berjalan { finish, cancel }
+        run: 0,            // penanda proses terbaru (agar hasil proses lama diabaikan)
+        screen: "home"
+    };
+
+    function loadPref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function savePref(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    function show(screen) {
+        state.screen = screen;
+        ["home", "camera", "confirm", "result"].forEach(s =>
+            $("screen-" + s).classList.toggle("hidden", s !== screen));
+        window.scrollTo(0, 0);
+    }
+    function toggle(id, visible) { $(id).classList.toggle("hidden", !visible); }
+
+    function renderRows(boxId, rows) {
+        const box = $(boxId);
+        box.replaceChildren();
+        rows.forEach(([label, value]) => {
+            const line = document.createElement("div");
+            const b = document.createElement("strong");
+            b.textContent = label + ": ";
+            line.append(b, document.createTextNode(value == null ? "-" : String(value)));
+            box.appendChild(line);
+        });
+    }
+
+    function setBadge(id, action) {
+        const el = $(id);
+        el.textContent = (action || "").toUpperCase();
+        el.className = "badge " + (action === "Pulang" ? "pulang" : "masuk");
+    }
+
+    function newId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+
+    function stopCountdown() {
+        clearInterval(state.countdown);
+        state.countdown = null;
+        toggle("result-countdown", false);
+    }
+
+    // ===================== API =====================
+    async function api(action, data = {}) {
+        if (SCRIPT_URL.startsWith("PASTE")) throw new Error("SCRIPT_URL belum diisi di index.html");
+        let res;
+        try {
+            res = await fetch(SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ action, ...data })
+            });
+        } catch (e) {
+            throw new Error("Tidak dapat terhubung ke server. Cek internet atau pengaturan deploy Apps Script.");
+        }
+        if (!res.ok) throw new Error("Server error (HTTP " + res.status + ")");
+        try { return await res.json(); }
+        catch (e) { throw new Error("Respons server tidak valid. Pastikan akses deploy 'Siapa saja'."); }
+    }
+
+    // ===================== KALIBRASI GPS =====================
+    const GEO_ERRORS = {
+        1: "Izin lokasi ditolak. Aktifkan izin lokasi untuk website ini.",
+        2: "Lokasi tidak tersedia. Pastikan GPS aktif.",
+        3: "Waktu deteksi lokasi habis. Coba lagi."
+    };
+
+    function gpsQuality(acc) {
+        if (acc == null) return { text: "Mencari sinyal...", cls: "" };
+        if (acc <= 10) return { text: "Sangat baik", cls: "q-good" };
+        if (acc <= 20) return { text: "Baik", cls: "q-good" };
+        if (acc <= 50) return { text: "Cukup", cls: "q-ok" };
+        return { text: "Lemah", cls: "q-bad" };
+    }
+
+    /** Gabungkan sampel: hanya sampel yang mendekati akurasi terbaik, dirata-rata berbobot (1/akurasi²). */
+    function combineSamples(samples) {
+        const bestAcc = Math.min(...samples.map(s => s.acc));
+        const used = samples.filter(s => s.acc <= bestAcc * 1.5 + 2);
+        let w = 0, lat = 0, lng = 0;
+        used.forEach(s => { const k = 1 / (s.acc * s.acc); w += k; lat += s.lat * k; lng += s.lng * k; });
+        return { lat: lat / w, lng: lng / w, accuracy: Math.round(bestAcc), samples: samples.length, used: used.length, time: Date.now() };
+    }
+
+    function stopCalibration() {
+        if (state.calib) state.calib.cancel();
+    }
+
+    /**
+     * Kumpulkan beberapa sampel GPS sampai akurasi mencapai target (atau batas waktu habis).
+     * onProgress({ elapsed, maxSeconds, samples, current, best }) dipanggil berkala untuk tampilan.
+     */
+    function calibrate({ maxSeconds = CALIB_MAX_SECONDS, onProgress } = {}) {
+        stopCalibration();
+        return new Promise((resolve, reject) => {
+            if (!window.isSecureContext) return reject(new Error("GPS & kamera membutuhkan HTTPS. Buka website lewat https://"));
+            if (!navigator.geolocation) return reject(new Error("Browser tidak mendukung GPS"));
+
+            const start = Date.now();
+            const samples = [];
+            let done = false, watchId = null, timer = null, lastErr = null;
+
+            const elapsed = () => (Date.now() - start) / 1000;
+            const bestAcc = () => samples.length ? Math.min(...samples.map(s => s.acc)) : null;
+            const report = () => onProgress && onProgress({
+                elapsed: elapsed(), maxSeconds, samples: samples.length,
+                current: samples.length ? samples[samples.length - 1].acc : null,
+                best: bestAcc()
+            });
+            const cleanup = () => {
+                done = true;
+                if (watchId != null) navigator.geolocation.clearWatch(watchId);
+                clearInterval(timer);
+                if (state.calib === ctrl) state.calib = null;
+            };
+            const finish = () => {
+                if (done) return;
+                cleanup();
+                if (!samples.length) return reject(new Error(lastErr || "Sinyal GPS tidak ditemukan. Pastikan GPS aktif lalu coba lagi."));
+                resolve(combineSamples(samples));
+            };
+            const fail = (msg) => { if (done) return; cleanup(); reject(new Error(msg)); };
+            const check = () => {
+                if (done) return;
+                report();
+                const b = bestAcc();
+                const targetReached = b != null && b <= CALIB_TARGET_ACCURACY
+                    && samples.length >= CALIB_MIN_SAMPLES && elapsed() >= CALIB_MIN_SECONDS;
+                if (targetReached || elapsed() >= maxSeconds) finish();
+            };
+
+            const ctrl = {
+                finish,   // tombol "Gunakan lokasi sekarang"
+                cancel: () => { if (done) return; cleanup(); reject(Object.assign(new Error("Kalibrasi dibatalkan"), { cancelled: true })); }
+            };
+            state.calib = ctrl;
+
+            watchId = navigator.geolocation.watchPosition(pos => {
+                if (done) return;
+                samples.push({ lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.max(1, pos.coords.accuracy) });
+                check();
+            }, err => {
+                if (err.code === 1) return fail(GEO_ERRORS[1]);
+                lastErr = GEO_ERRORS[err.code] || err.message;  // gangguan sementara: tetap menunggu sampai batas waktu
+            }, { enableHighAccuracy: true, timeout: maxSeconds * 1000, maximumAge: 0 });
+
+            timer = setInterval(check, 250);
+            report();
+        });
+    }
+
+    // ===================== LOKASI =====================
+    /** Kalibrasi GPS + cek ke server. Hasil: { ok, message, detail } */
+    async function checkLocation(opts = {}) {
+        state.location = null;
+        state.coords = null;
+        const coords = await calibrate(opts);
+        if (opts.onValidate) opts.onValidate();
+        const accText = `akurasi GPS ±${coords.accuracy} m (${gpsQuality(coords.accuracy).text}, ${coords.samples} sampel)`;
+        const out = await api("status", { lat: coords.lat, lng: coords.lng });
+        if (!out.ok) throw new Error(out.error);
+        if (!out.valid) {
+            let detail = out.nearest != null
+                ? `Lokasi terdaftar terdekat ±${out.nearest} m · ${accText}`
+                : "Belum ada lokasi di database";
+            if (coords.accuracy > 50) detail += " · Akurasi masih lemah, coba kalibrasi ulang di area terbuka.";
+            return { ok: false, message: out.message, detail };
+        }
+        state.coords = coords;
+        state.location = out.name;
+        return { ok: true, message: "📍 " + out.name + " ✔", detail: `Jarak ${out.distance} m · ${accText}` };
+    }
+
+    function locationFresh() {
+        return state.location && state.coords && Date.now() - state.coords.time < LOCATION_MAX_AGE_MS;
+    }
+
+    // ===================== BERANDA =====================
+    function renderCalib(p) {
+        const best = p && p.best != null ? Math.round(p.best) : null;
+        $("calib-acc").textContent = best == null ? "--" : "±" + best + " m";
+        const q = gpsQuality(best);
+        $("calib-quality").textContent = q.text;
+        $("calib-quality").className = "quality " + q.cls;
+        $("calib-bar").style.width = p ? Math.min(100, p.elapsed / p.maxSeconds * 100) + "%" : "0%";
+        $("calib-info").textContent = !p || !p.samples
+            ? "Menunggu sinyal GPS..."
+            : `${p.samples} sampel · terbaru ±${Math.round(p.current)} m · target ±${CALIB_TARGET_ACCURACY} m`;
+        $("btn-calib-done").disabled = !p || !p.samples;
+    }
+
+    async function goHome() {
+        stopCalibration();
+        stopCamera();
+        stopCountdown();
+        state.capture = null;
+        const run = ++state.run;
+        show("home");
+        toggle("home-calib", true);
+        toggle("home-loading", false);
+        toggle("home-content", false);
+        toggle("btn-scan", false);
+        renderCalib(null);
+
+        let r;
+        try {
+            r = await checkLocation({
+                onProgress: p => { if (run === state.run) renderCalib(p); },
+                onValidate: () => {
+                    if (run !== state.run) return;
+                    toggle("home-calib", false);
+                    toggle("home-loading", true);
+                }
+            });
+        } catch (err) { r = { ok: false, message: err.message, detail: "" }; }
+        if (run !== state.run) return;   // sudah ada proses yang lebih baru
+
+        $("loc-text").textContent = r.message;
+        $("loc-text").className = "status-msg " + (r.ok ? "msg-ok" : "msg-err");
+        $("loc-detail").textContent = r.detail;
+        toggle("home-calib", false);
+        toggle("home-loading", false);
+        toggle("home-content", true);
+        toggle("btn-scan", r.ok);
+    }
+
+    $("btn-calib-done").addEventListener("click", () => { if (state.calib) state.calib.finish(); });
+    $("btn-refresh").addEventListener("click", goHome);
+    $("btn-scan").addEventListener("click", openCamera);
+
+    // ===================== KAMERA + BACA QR =====================
+    async function initDetector() {
+        if (!("BarcodeDetector" in window)) return;
+        try {
+            const formats = await BarcodeDetector.getSupportedFormats();
+            if (formats.includes("qr_code")) state.detector = new BarcodeDetector({ formats: ["qr_code"] });
+        } catch (e) {}
+    }
+    initDetector();
+
+    function setCamMsg(text, err) {
+        $("cam-msg").textContent = text;
+        $("cam-msg").className = err ? "status-msg msg-err" : "muted";
+    }
+
+    async function openCamera() {
+        stopCalibration();
+        stopCamera();
+        stopCountdown();
+        state.capture = null;
+        const run = ++state.run;
+        show("camera");
+        setCamMsg("Membuka kamera...");
+
+        // Lokasi dikalibrasi ulang otomatis (versi singkat) bila sudah lama (mode kios)
+        if (!locationFresh()) {
+            setCamMsg("🎯 Kalibrasi lokasi...");
+            let r;
+            try {
+                r = await checkLocation({
+                    maxSeconds: CALIB_QUICK_SECONDS,
+                    onProgress: p => {
+                        if (run === state.run) setCamMsg("🎯 Kalibrasi lokasi... " + (p.best != null ? "±" + Math.round(p.best) + " m" : "mencari sinyal"));
+                    },
+                    onValidate: () => { if (run === state.run) setCamMsg("Memvalidasi lokasi..."); }
+                });
+            } catch (err) { r = { ok: false }; }
+            if (run !== state.run) return;   // dibatalkan / sudah ada proses lain
+            if (!r.ok) return goHome();
+            if (state.screen !== "camera") return;
+        }
+        $("cam-loc").textContent = "📍 " + state.location;
+
+        if (!state.detector && typeof jsQR === "undefined") {
+            setCamMsg("Pembaca QR gagal dimuat. Periksa internet lalu muat ulang halaman.", true);
+            return;
+        }
+        try {
+            state.stream = await navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }
+            });
+        } catch (err) {
+            const name = err && err.name;
+            setCamMsg(name === "NotAllowedError" ? "Izin kamera ditolak. Aktifkan izin kamera untuk website ini."
+                : name === "NotFoundError" ? "Kamera tidak ditemukan di perangkat ini."
+                : "Kamera tidak dapat dibuka: " + (err && err.message ? err.message : err), true);
+            return;
+        }
+        if (state.screen !== "camera") { stopCamera(); return; }
+
+        const v = $("video");
+        v.srcObject = state.stream;
+        v.classList.toggle("mirror", state.facing === "user");
+        try { await v.play(); } catch (e) {}
+        setCamMsg(CAPTURE_DELAY_SECONDS > 0
+            ? `Pegang ID card di samping wajah, arahkan QR ke kotak. Setelah QR terbaca, foto diambil ${CAPTURE_DELAY_SECONDS} detik kemudian.`
+            : "Pegang ID card di samping wajah, arahkan QR ke kotak. Foto diambil otomatis.");
+        state.scanning = true;
+        scanLoop();
+    }
+
+    function stopCamera() {
+        state.scanning = false;
+        clearTimeout(state.scanTimer);
+        clearInterval(state.shotTimer);
+        state.shotTimer = null;
+        if (state.capture) state.capture.counting = false;
+        toggle("cam-count", false);
+        toggle("cam-guide", true);
+        if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
+        $("video").srcObject = null;
+    }
+
+    const scanCanvas = document.createElement("canvas");
+    const scanCtx = scanCanvas.getContext("2d", { willReadFrequently: true });
+
+    async function detectQR(video) {
+        if (state.detector) {
+            try {
+                const r = await state.detector.detect(video);
+                return r.length ? r[0].rawValue : null;
+            } catch (e) { state.detector = null; } // fallback ke jsQR
+        }
+        if (typeof jsQR === "undefined") return null;
+        const w = video.videoWidth, h = video.videoHeight;
+        const s = Math.min(1, 640 / Math.max(w, h));
+        scanCanvas.width = Math.round(w * s);
+        scanCanvas.height = Math.round(h * s);
+        scanCtx.drawImage(video, 0, 0, scanCanvas.width, scanCanvas.height);
+        const img = scanCtx.getImageData(0, 0, scanCanvas.width, scanCanvas.height);
+        const r = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+        return r ? r.data : null;
+    }
+
+    async function scanLoop() {
+        if (!state.scanning) return;
+        const v = $("video");
+        if (v.readyState >= 2 && v.videoWidth) {
+            const text = await detectQR(v);
+            if (text && state.scanning) { onDetected(text); return; }
+        }
+        state.scanTimer = setTimeout(scanLoop, 200);
+    }
+
+    /** Simpan frame kamera saat QR terbaca (cap nama ditambahkan setelah karyawan dikenali). */
+    function grabFrame() {
+        const v = $("video");
+        const s = Math.min(1, PHOTO_MAX_SIZE / Math.max(v.videoWidth, v.videoHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(v.videoWidth * s);
+        c.height = Math.round(v.videoHeight * s);
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        return c;
+    }
+
+    /** Foto akhir = frame + cap nama, lokasi, jam. */
+    function stampPhoto(frame, user) {
+        const c = document.createElement("canvas");
+        c.width = frame.width;
+        c.height = frame.height;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(frame, 0, 0);
+        const fs = Math.max(14, Math.round(c.width / 32));
+        const pad = Math.round(fs * 0.5);
+        const lines = [
+            user.nama + " (" + user.userId + ")",
+            state.location + " · " + new Date().toLocaleString("id-ID")
+        ];
+        const barH = lines.length * (fs + pad) + pad;
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.fillRect(0, c.height - barH, c.width, barH);
+        ctx.fillStyle = "#fff";
+        ctx.font = fs + "px sans-serif";
+        ctx.textBaseline = "top";
+        lines.forEach((t, i) => ctx.fillText(t, pad, c.height - barH + pad + i * (fs + pad), c.width - pad * 2));
+        return c.toDataURL("image/jpeg", PHOTO_QUALITY);
+    }
+
+    /** QR terbaca -> karyawan dikenali di latar belakang, hitung mundur, lalu foto diambil. */
+    function onDetected(text) {
+        state.scanning = false;
+        const qr = String(text).trim();
+        const cap = { qr, lookup: api("identify", { qr }), counting: true, frame: null, photo: null, requestId: newId(), user: null };
+        cap.lookup.catch(() => {});   // error ditangani di identify()
+        state.capture = cap;
+
+        if (CAPTURE_DELAY_SECONDS <= 0) return takeShot();
+
+        let left = CAPTURE_DELAY_SECONDS;
+        $("cam-count-num").textContent = left;
+        $("cam-count-name").textContent = "QR terbaca ✔";
+        toggle("cam-guide", false);
+        toggle("cam-count", true);
+        setCamMsg("Bersiap... lihat ke kamera, foto diambil saat hitungan habis.");
+
+        // Hasil pengenalan datang saat hitung mundur: tampilkan nama, atau langsung hentikan bila QR ditolak
+        cap.lookup.then(out => {
+            if (state.capture !== cap || !cap.counting) return;
+            if (out.ok && out.valid && !out.next.blocked) {
+                $("cam-count-name").textContent = "Hallo " + out.nama + ", bersiap!";
+            } else {
+                stopCamera();
+                identify();
+            }
+        }, () => {});
+
+        state.shotTimer = setInterval(() => {
+            left--;
+            if (left <= 0) takeShot();
+            else $("cam-count-num").textContent = left;
+        }, 1000);
+    }
+
+    function takeShot() {
+        const cap = state.capture;
+        if (!cap) return;
+        cap.counting = false;
+        cap.frame = grabFrame();
+        const f = $("cam-flash");
+        f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
+        stopCamera();
+        identify();
+    }
+
+    $("btn-switch-cam").addEventListener("click", () => {
+        state.facing = state.facing === "user" ? "environment" : "user";
+        savePref("abs_facing", state.facing);
+        openCamera();
+    });
+    $("btn-cancel-cam").addEventListener("click", goHome);
+
+    // Kamera dimatikan saat aplikasi ditinggal, dinyalakan lagi saat kembali
+    document.addEventListener("visibilitychange", () => {
+        if (state.screen !== "camera") return;
+        if (document.hidden) stopCamera(); else openCamera();
+    });
+
+    // ===================== KENALI KARYAWAN & KONFIRMASI =====================
+    async function identify() {
+        show("confirm");
+        toggle("confirm-loading", true);
+        toggle("confirm-content", false);
+        const cap = state.capture;
+        try {
+            const out = await cap.lookup;   // sudah dimulai sejak QR terbaca
+            if (state.capture !== cap) return;
+            if (!out.ok) throw new Error(out.error);
+            if (!out.valid) return showResult(false, out.message || "QR tidak terdaftar", [], false);
+            if (out.next.blocked) {
+                return showResult(false, "Absen tidak dapat dilakukan", [["Nama", out.nama], ["Keterangan", out.next.message]], false);
+            }
+
+            const user = { userId: out.userId, nama: out.nama };
+            state.capture.user = user;
+            state.capture.photo = stampPhoto(state.capture.frame, user);
+
+            $("confirm-hello").textContent = "Hallo " + out.nama;
+            setBadge("confirm-badge", out.next.action);
+            $("photo-preview").src = state.capture.photo;
+            renderRows("confirm-detail", [
+                ["User ID", out.userId],
+                ["Lokasi", state.location],
+                ["Akurasi GPS", "±" + state.coords.accuracy + " m (" + gpsQuality(state.coords.accuracy).text + ")"],
+                ["Waktu", new Date().toLocaleString("id-ID")],
+                ["Terakhir", out.next.lastText]
+            ]);
+            toggle("confirm-error", false);
+            $("btn-submit").disabled = false;
+            $("btn-submit").textContent = "SUBMIT";
+            $("btn-retake").disabled = false;
+            $("btn-cancel-confirm").disabled = false;
+            toggle("confirm-loading", false);
+            toggle("confirm-content", true);
+        } catch (err) {
+            showResult(false, "Gagal mengenali QR", [["Keterangan", err.message]], false);
+        }
+    }
+
+    $("btn-submit").addEventListener("click", async () => {
+        if (state.submitting || !state.capture || !state.capture.photo) return;
+        state.submitting = true;
+        const btn = $("btn-submit");
+        [btn, $("btn-retake"), $("btn-cancel-confirm")].forEach(b => b.disabled = true);
+        btn.textContent = "MENGIRIM FOTO...";
+        toggle("confirm-error", false);
+
+        try {
+            const out = await api("submit", {
+                requestId: state.capture.requestId,   // sama saat SUBMIT ULANG -> server tidak mencatat dobel
+                qr: state.capture.qr,
+                photo: state.capture.photo.split(",")[1],
+                lat: state.coords.lat,
+                lng: state.coords.lng,
+                accuracy: state.coords.accuracy
+            });
+
+            if (out.ok && out.saved) {
+                const rows = [["Nama", out.nama], ["Jam", out.waktu], ["Lokasi", out.lokasi]];
+                if (out.keterangan) rows.push(["Keterangan", out.keterangan]);
+                showResult(true, "Absen " + out.jenis.toUpperCase() + " Tercatat", rows, true);
+            } else if (out.ok) {
+                const rows = out.nama ? [["Nama", out.nama]] : [];
+                showResult(false, out.message, rows, false);
+            } else {
+                throw new Error(out.error || "Gagal menyimpan absen");
+            }
+        } catch (err) {
+            $("confirm-error").textContent = "✖ " + err.message;
+            toggle("confirm-error", true);
+            [btn, $("btn-retake"), $("btn-cancel-confirm")].forEach(b => b.disabled = false);
+            btn.textContent = "SUBMIT ULANG";
+        } finally {
+            state.submitting = false;
+        }
+    });
+
+    $("btn-retake").addEventListener("click", openCamera);
+    $("btn-cancel-confirm").addEventListener("click", goHome);
+
+    // ===================== HASIL =====================
+    function showResult(success, title, rows, autoNext) {
+        show("result");
+        state.capture = null;
+        const icon = $("result-icon");
+        icon.textContent = success ? "✔" : "✖";
+        icon.className = "big-icon " + (success ? "icon-ok" : "icon-err");
+        toggle("result-tag", success);
+        $("result-title").textContent = title;
+        $("result-title").className = success ? "msg-ok" : "msg-err";
+        renderRows("result-detail", rows);
+        toggle("result-detail", rows.length > 0);
+        $("btn-result-next").textContent = success ? "SCAN BERIKUTNYA" : "SCAN ULANG";
+
+        stopCountdown();
+        if (autoNext && NEXT_SCAN_SECONDS > 0) {
+            let left = NEXT_SCAN_SECONDS;
+            const tick = () => { $("result-countdown").textContent = `Kamera terbuka lagi dalam ${left} detik...`; };
+            tick();
+            toggle("result-countdown", true);
+            state.countdown = setInterval(() => {
+                left--;
+                if (left <= 0) { stopCountdown(); openCamera(); } else tick();
+            }, 1000);
+        }
+    }
+
+    $("btn-result-next").addEventListener("click", openCamera);
+    $("btn-result-home").addEventListener("click", goHome);
+
+    // ===================== MULAI =====================
+    goHome();
+</script>
+</body>
+</html>
