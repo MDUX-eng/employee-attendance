@@ -366,9 +366,11 @@
 
 <script>
     // ===================== PENGATURAN =====================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwAQgA3Ucf11G2TNprNIv7z4g2xlnNE0jxqWfNdQVk7bfAHnHDWFag-8lGfoxYXtn7FnA/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgLgxKduu0BGeIO4Q6vEveUZ60xMk6IsexC0cpBHHTct3Uj_DQ1qI4_43QEI99gml-TA/exec";
     const PHOTO_MAX_SIZE = 960;        // sisi terpanjang foto (pixel)
     const PHOTO_QUALITY = 0.7;         // kualitas JPEG (0-1), ~100 KB per foto
+    const WATERMARK_WIDTH = 0.22;      // lebar logo watermark (bagian dari lebar foto)
+    const WATERMARK_OPACITY = 0.85;    // ketebalan logo watermark (0-1)
     const LOCATION_MAX_AGE_MS = 10 * 60 * 1000;  // lokasi dicek ulang setiap 10 menit
     const NEXT_SCAN_SECONDS = 15;      // layar hasil tampil dulu sekian detik, lalu kamera terbuka lagi (0 = tunggu tombol ditekan)
     const CAPTURE_DELAY_SECONDS = 2;   // hitung mundur setelah QR terbaca & wajah terdeteksi, sebelum foto diambil
@@ -491,7 +493,11 @@
         const used = samples.filter(s => s.acc <= bestAcc * 1.5 + 2);
         let w = 0, lat = 0, lng = 0;
         used.forEach(s => { const k = 1 / (s.acc * s.acc); w += k; lat += s.lat * k; lng += s.lng * k; });
-        return { lat: lat / w, lng: lng / w, accuracy: Math.round(bestAcc), samples: samples.length, used: used.length, time: Date.now() };
+        // Data untuk deteksi lokasi palsu: GPS asli selalu bergoyang sedikit antar sampel
+        const uniquePos = new Set(samples.map(s => s.lat.toFixed(7) + "," + s.lng.toFixed(7))).size;
+        const uniqueAcc = new Set(samples.map(s => s.acc.toFixed(2))).size;
+        return { lat: lat / w, lng: lng / w, accuracy: Math.round(bestAcc), samples: samples.length, used: used.length,
+                 uniquePos, uniqueAcc, time: Date.now() };
     }
 
     function stopCalibration() {
@@ -804,7 +810,25 @@
         ctx.font = fs + "px sans-serif";
         ctx.textBaseline = "top";
         lines.forEach((t, i) => ctx.fillText(t, pad, c.height - barH + pad + i * (fs + pad), c.width - pad * 2));
+        drawWatermark(ctx, c.width, pad);
         return c.toDataURL("image/jpeg", PHOTO_QUALITY);
+    }
+
+    /** Watermark logo MITRA (PT Mitra Dinamika Utama) di pojok kanan atas foto. */
+    function drawWatermark(ctx, width, pad) {
+        const logo = document.querySelector(".brand img");
+        if (!logo || !logo.complete || !logo.naturalWidth) return;
+        const w = Math.round(width * WATERMARK_WIDTH);
+        const h = Math.round(w * logo.naturalHeight / logo.naturalWidth);
+        const x = width - w - pad * 2, y = pad * 2, m = Math.round(pad * 0.8);
+        ctx.save();
+        ctx.fillStyle = "rgba(36,49,58,0.45)";   // latar gelap tipis agar logo putih tetap terbaca di dinding terang
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x - m, y - m, w + m * 2, h + m * 2, m); else ctx.rect(x - m, y - m, w + m * 2, h + m * 2);
+        ctx.fill();
+        ctx.globalAlpha = WATERMARK_OPACITY;
+        ctx.drawImage(logo, x, y, w, h);
+        ctx.restore();
     }
 
     /** QR terbaca -> karyawan dikenali di latar belakang, hitung mundur, lalu foto diambil. */
@@ -1037,7 +1061,8 @@
                 photo: state.capture.photo.split(",")[1],
                 lat: state.coords.lat,
                 lng: state.coords.lng,
-                accuracy: state.coords.accuracy
+                accuracy: state.coords.accuracy,
+                gps: { samples: state.coords.samples, uniquePos: state.coords.uniquePos, uniqueAcc: state.coords.uniqueAcc }
             });
 
             if (out.ok && out.saved) {
