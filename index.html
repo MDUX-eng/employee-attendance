@@ -852,15 +852,20 @@
             const now = Date.now();
             let faceOk = true;
             if (useFace) {
-                const f = checkFace($("video"));
+                // Gambar diambil dulu, lalu gambar YANG SAMA itu yang dicek wajahnya.
+                // Bila lolos, gambar ini disimpan sebagai calon foto -> foto akhir pasti wajah lurus & di dalam frame.
+                const frame = grabFrame();
+                const f = checkFace(frame);
                 if (f.ok) {
                     badSince = null;
                     if (goodSince === null) goodSince = now;
+                    cap.goodFrame = frame;
                 } else {
                     faceOk = false;
                     if (badSince === null) badSince = now;
                     if (now - badSince >= FACE_GRACE_MS) {
                         goodSince = null;   // hitungan diulang dari awal
+                        cap.goodFrame = null;
                         setFaceStatus(false, f.reason);
                         warned = true;
                     }
@@ -876,7 +881,8 @@
 
             if (goodSince !== null) {
                 const elapsed = now - goodSince;
-                if (elapsed >= delayMs && faceOk) return takeShot();
+                // Hitungan habis: pakai gambar terakhir yang lolos cek wajah (diambil sebelum hitungan selesai)
+                if (elapsed >= delayMs && (!useFace || cap.goodFrame)) return takeShot();
                 $("cam-count-num").textContent = Math.max(1, Math.ceil((delayMs - elapsed) / 1000));
             } else {
                 $("cam-count-num").textContent = "!";
@@ -928,18 +934,19 @@
     }
 
     /** Cek satu frame: wajah ada, utuh di dalam frame, cukup dekat, dan tidak menoleh. */
-    function checkFace(v) {
-        if (!face.detector || !v.videoWidth) return { ok: true };
+    function checkFace(src) {
+        const W = src.videoWidth || src.width, H = src.videoHeight || src.height;
+        if (!face.detector || !W) return { ok: true };
         let ts = performance.now();
         if (ts <= face.lastTs) ts = face.lastTs + 1;
         face.lastTs = ts;
         let res;
-        try { res = face.detector.detectForVideo(v, ts); } catch (e) { return { ok: true }; }
+        try { res = face.detector.detectForVideo(src, ts); } catch (e) { return { ok: false, reason: "Wajah belum terbaca, tahan posisi" }; }
         const list = (res && res.detections) || [];
         if (!list.length) return { ok: false, reason: "Wajah Anda keluar dari frame" };
 
         const d = list.reduce((a, b) => (b.boundingBox.width > a.boundingBox.width ? b : a));
-        const bb = d.boundingBox, W = v.videoWidth, H = v.videoHeight, m = 0.03;
+        const bb = d.boundingBox, m = 0.03;
         if (bb.originX < -W * m || bb.originY < -H * m || bb.originX + bb.width > W * (1 + m) || bb.originY + bb.height > H * (1 + m)) {
             return { ok: false, reason: "Wajah Anda keluar dari frame" };
         }
@@ -959,7 +966,7 @@
         const cap = state.capture;
         if (!cap) return;
         cap.counting = false;
-        cap.frame = grabFrame();
+        cap.frame = cap.goodFrame || grabFrame();   // tanpa deteksi wajah: ambil saat hitungan habis
         const f = $("cam-flash");
         f.classList.remove("on"); void f.offsetWidth; f.classList.add("on");
         stopCamera();
