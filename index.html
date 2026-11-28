@@ -130,7 +130,13 @@
             background: var(--blue-10); color: var(--blue);
         }
         .quality.q-good { background: var(--ok-10); color: var(--ok); }
-        .quality.q-ok { background: #FBF3E4; color: var(--warn); }
+        .quality.q-ok { background: var(--ok-10); color: var(--ok); }
+        .ring.ready { background: conic-gradient(var(--ok) calc(var(--p) * 1%), var(--ok-10) 0); }
+        .ring.ready .ring-pulse { border-color: rgba(63, 138, 104, 0.35); }
+        /* Tombol hijau = lokasi sudah cukup akurat, siap dipakai */
+        button.ready { background: var(--ok); border-color: var(--ok); color: var(--white); box-shadow: 0 8px 20px rgba(63, 138, 104, 0.32); animation: readyPop 0.35s ease-out; }
+        button.ready:hover:not(:disabled) { background: #357558; border-color: #357558; }
+        @keyframes readyPop { 0% { transform: scale(0.96); } 60% { transform: scale(1.03); } 100% { transform: none; } }
         .quality.q-bad { background: var(--red-10); color: var(--red); }
         .tips {
             display: flex; gap: 10px; text-align: left; background: var(--blue-10); border-radius: 12px;
@@ -189,6 +195,11 @@
         .cam-count { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(36,49,58,0.35); color: #fff; line-height: 1.2; text-shadow: 0 2px 8px rgba(0,0,0,0.6); pointer-events: none; }
         .cam-count-num { font-family: var(--head); font-size: 6rem; font-weight: 800; }
         .cam-count-name { font-family: var(--head); font-size: 1.15rem; font-weight: 700; padding: 6px 16px; background: var(--red); border-radius: 999px; text-shadow: none; }
+        .cam-face { margin-top: 10px; font-family: var(--head); font-size: 0.85rem; font-weight: 700; padding: 5px 14px; border-radius: 999px; background: var(--ok); color: #fff; text-shadow: none; }
+        .cam-face.bad { background: var(--red); animation: shake 0.4s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: none; } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .cam-wrap.face-bad { box-shadow: inset 0 0 0 5px var(--red); }
+        .cam-wrap.face-bad video { opacity: 0.75; }
         .cam-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
         .cam-flash.on { animation: flash 0.35s ease-out; }
         @keyframes flash { 0% { opacity: 0.9; } 100% { opacity: 0; } }
@@ -264,7 +275,10 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
                 <div>Berdiri di area terbuka atau dekat jendela, jangan tutupi bagian atas HP, dan diam sejenak sampai kalibrasi selesai.</div>
             </div>
-            <button id="btn-calib-done" class="outline" disabled>GUNAKAN LOKASI SEKARANG</button>
+            <button id="btn-calib-done" class="outline" disabled>
+                <svg id="calib-done-icon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+                <span id="calib-done-text">GUNAKAN LOKASI SEKARANG</span>
+            </button>
         </div>
 
         <!-- Langkah 2: validasi ke server -->
@@ -298,23 +312,18 @@
                 <span id="cam-loc"></span>
             </span>
         </div>
-        <div class="cam-wrap">
+        <div class="cam-wrap" id="cam-wrap">
             <video id="video" playsinline muted autoplay></video>
             <div class="cam-guide" id="cam-guide"></div>
             <div id="cam-count" class="cam-count hidden">
                 <div id="cam-count-num" class="cam-count-num"></div>
                 <div id="cam-count-name" class="cam-count-name"></div>
+                <div id="cam-face" class="cam-face hidden"></div>
             </div>
             <div id="cam-flash" class="cam-flash"></div>
         </div>
         <p id="cam-msg" class="muted"></p>
-        <div class="btn-row">
-            <button class="outline" id="btn-switch-cam">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>
-                GANTI
-            </button>
-            <button class="outline" id="btn-cancel-cam">BATAL</button>
-        </div>
+        <button class="outline" id="btn-cancel-cam">BATAL</button>
     </section>
 
     <!-- KONFIRMASI -->
@@ -342,7 +351,7 @@
     <!-- HASIL -->
     <section id="screen-result" class="card screen-anim hidden">
         <div id="result-icon" class="big-icon"></div>
-        <div id="result-tag" class="tag-sent hidden">✔ TERKIRIM KE SPREADSHEET</div>
+        <div id="result-tag" class="tag-sent hidden">✔ DATA TELAH TERKIRIM</div>
         <h2 id="result-title"></h2>
         <div id="result-detail" class="review-box hidden"></div>
         <p id="result-countdown" class="muted hidden"></p>
@@ -358,15 +367,24 @@
 <script>
     // ===================== PENGATURAN =====================
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwAQgA3Ucf11G2TNprNIv7z4g2xlnNE0jxqWfNdQVk7bfAHnHDWFag-8lGfoxYXtn7FnA/exec";
-    const DEFAULT_CAMERA = "user";     // "user" = kamera depan (selfie + ID card), "environment" = kamera belakang
     const PHOTO_MAX_SIZE = 960;        // sisi terpanjang foto (pixel)
     const PHOTO_QUALITY = 0.7;         // kualitas JPEG (0-1), ~100 KB per foto
     const LOCATION_MAX_AGE_MS = 10 * 60 * 1000;  // lokasi dicek ulang setiap 10 menit
-    const NEXT_SCAN_SECONDS = 5;       // setelah absen sukses, kamera terbuka lagi otomatis (0 = nonaktif)
-    const CAPTURE_DELAY_SECONDS = 3;   // jeda (hitung mundur) setelah QR terbaca sebelum foto diambil (0 = langsung)
+    const NEXT_SCAN_SECONDS = 15;      // layar hasil tampil dulu sekian detik, lalu kamera terbuka lagi (0 = tunggu tombol ditekan)
+    const CAPTURE_DELAY_SECONDS = 2;   // hitung mundur setelah QR terbaca & wajah terdeteksi, sebelum foto diambil
+
+    // Deteksi wajah saat hitung mundur (kamera selalu kamera depan)
+    const FACE_CHECK = true;           // false = matikan deteksi wajah
+    const FACE_MAX_TURN = 0.35;        // batas wajah menoleh (0 = lurus; makin kecil makin ketat)
+    const FACE_MIN_SIZE = 0.12;        // lebar wajah minimal (bagian dari lebar layar); lebih kecil = terlalu jauh
+    const FACE_GRACE_MS = 250;         // wajah hilang sebentar (< ini) tidak dianggap keluar frame
+    const FACE_WAIT_SECONDS = 20;      // batas menunggu wajah terdeteksi; lewat dari ini harus scan ulang
+    const MP_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.3";
+    const FACE_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
 
     // Kalibrasi GPS
     const CALIB_TARGET_ACCURACY = 20;  // (meter) kalibrasi selesai otomatis bila akurasi sudah sebaik ini
+    const CALIB_READY_ACCURACY = 50;   // (meter) akurasi "Cukup": tombol berubah hijau, siap ditekan
     const CALIB_MIN_SECONDS = 3;       // lama minimal kalibrasi (detik)
     const CALIB_MAX_SECONDS = 20;      // lama maksimal kalibrasi (detik); setelah itu dipakai hasil terbaik
     const CALIB_MIN_SAMPLES = 3;       // jumlah minimal sampel GPS sebelum boleh selesai otomatis
@@ -377,7 +395,6 @@
     const state = {
         coords: null,      // { lat, lng, accuracy, time }
         location: null,    // nama lokasi tervalidasi
-        facing: loadPref("abs_facing") || DEFAULT_CAMERA,
         stream: null,
         scanning: false,
         scanTimer: null,
@@ -390,9 +407,6 @@
         run: 0,            // penanda proses terbaru (agar hasil proses lama diabaikan)
         screen: "home"
     };
-
-    function loadPref(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-    function savePref(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
     function show(screen) {
         state.screen = screen;
@@ -581,10 +595,18 @@
         $("calib-quality").textContent = q.text;
         $("calib-quality").className = "quality " + q.cls;
         $("calib-ring").style.setProperty("--p", p ? Math.min(100, p.elapsed / p.maxSeconds * 100) : 0);
+        const ready = best != null && best <= CALIB_READY_ACCURACY;
+        $("calib-ring").classList.toggle("ready", ready);
         $("calib-info").textContent = !p || !p.samples
             ? "Menunggu sinyal GPS..."
-            : `${p.samples} sampel · terbaru ±${Math.round(p.current)} m · target ±${CALIB_TARGET_ACCURACY} m`;
-        $("btn-calib-done").disabled = !p || !p.samples;
+            : ready
+                ? `Akurasi sudah cukup (±${best} m). Tekan tombol hijau untuk lanjut absen.`
+                : `${p.samples} sampel · terbaru ±${Math.round(p.current)} m · target ±${CALIB_TARGET_ACCURACY} m`;
+        const btn = $("btn-calib-done");
+        btn.disabled = !p || !p.samples;
+        btn.classList.toggle("ready", ready);
+        btn.classList.toggle("outline", !ready);
+        toggle("calib-done-icon", ready);
     }
 
     async function goHome() {
@@ -674,10 +696,15 @@
             setCamMsg("Pembaca QR gagal dimuat. Periksa internet lalu muat ulang halaman.", true);
             return;
         }
+        if (FACE_CHECK && !face.detector && !face.failed) {
+            setCamMsg("Menyiapkan deteksi wajah...");
+            await Promise.race([loadFaceDetector(), new Promise(r => setTimeout(r, 12000))]);
+            if (run !== state.run || state.screen !== "camera") return;
+        }
         try {
             state.stream = await navigator.mediaDevices.getUserMedia({
                 audio: false,
-                video: { facingMode: { ideal: state.facing }, width: { ideal: 1280 }, height: { ideal: 720 } }
+                video: { facingMode: { ideal: "user" }, width: { ideal: 1280 }, height: { ideal: 720 } }
             });
         } catch (err) {
             const name = err && err.name;
@@ -690,11 +717,10 @@
 
         const v = $("video");
         v.srcObject = state.stream;
-        v.classList.toggle("mirror", state.facing === "user");
+        v.classList.add("mirror");   // kamera depan: tampil seperti cermin
         try { await v.play(); } catch (e) {}
-        setCamMsg(CAPTURE_DELAY_SECONDS > 0
-            ? `Pegang ID card di samping wajah, arahkan QR ke kotak. Setelah QR terbaca, foto diambil ${CAPTURE_DELAY_SECONDS} detik kemudian.`
-            : "Pegang ID card di samping wajah, arahkan QR ke kotak. Foto diambil otomatis.");
+        setCamMsg(`Pegang ID card di samping wajah, arahkan QR ke kotak. Setelah QR terbaca, lihat lurus ke kamera ${CAPTURE_DELAY_SECONDS} detik.`
+            + (faceActive() ? "" : " (deteksi wajah tidak aktif)"));
         state.scanning = true;
         scanLoop();
     }
@@ -702,10 +728,12 @@
     function stopCamera() {
         state.scanning = false;
         clearTimeout(state.scanTimer);
-        clearInterval(state.shotTimer);
+        clearTimeout(state.shotTimer);
         state.shotTimer = null;
         if (state.capture) state.capture.counting = false;
         toggle("cam-count", false);
+        toggle("cam-face", false);
+        $("cam-wrap").classList.remove("face-bad");
         toggle("cam-guide", true);
         if (state.stream) { state.stream.getTracks().forEach(t => t.stop()); state.stream = null; }
         $("video").srcObject = null;
@@ -749,7 +777,10 @@
         const c = document.createElement("canvas");
         c.width = Math.round(v.videoWidth * s);
         c.height = Math.round(v.videoHeight * s);
-        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        const ctx = c.getContext("2d");
+        ctx.translate(c.width, 0);   // dibalik (mirror) agar hasil foto sama dengan yang terlihat di layar
+        ctx.scale(-1, 1);
+        ctx.drawImage(v, 0, 0, c.width, c.height);
         return c;
     }
 
@@ -784,14 +815,11 @@
         cap.lookup.catch(() => {});   // error ditangani di identify()
         state.capture = cap;
 
-        if (CAPTURE_DELAY_SECONDS <= 0) return takeShot();
-
-        let left = CAPTURE_DELAY_SECONDS;
-        $("cam-count-num").textContent = left;
+        $("cam-count-num").textContent = CAPTURE_DELAY_SECONDS;
         $("cam-count-name").textContent = "QR terbaca ✔";
         toggle("cam-guide", false);
         toggle("cam-count", true);
-        setCamMsg("Bersiap... lihat ke kamera, foto diambil saat hitungan habis.");
+        setCamMsg("Lihat lurus ke kamera, jangan palingkan wajah. Foto diambil saat hitungan habis.");
 
         // Hasil pengenalan datang saat hitung mundur: tampilkan nama, atau langsung hentikan bila QR ditolak
         cap.lookup.then(out => {
@@ -804,12 +832,128 @@
             }
         }, () => {});
 
-        state.shotTimer = setInterval(() => {
-            left--;
-            if (left <= 0) takeShot();
-            else $("cam-count-num").textContent = left;
-        }, 1000);
+        runShotCountdown(cap);
     }
+
+    /**
+     * Hitung mundur sebelum foto. Bila deteksi wajah aktif, hitungan hanya berjalan selama
+     * wajah terlihat lurus di dalam frame; wajah keluar / menoleh -> peringatan, hitungan diulang.
+     */
+    function runShotCountdown(cap) {
+        const delayMs = Math.max(0, CAPTURE_DELAY_SECONDS) * 1000;
+        const started = Date.now();
+        const useFace = faceActive();
+        let goodSince = useFace ? null : started;   // sejak kapan wajah terus terdeteksi OK
+        let badSince = null;
+        let warned = false;
+
+        const tick = () => {
+            if (state.capture !== cap || !cap.counting) return;
+            const now = Date.now();
+            let faceOk = true;
+            if (useFace) {
+                const f = checkFace($("video"));
+                if (f.ok) {
+                    badSince = null;
+                    if (goodSince === null) goodSince = now;
+                } else {
+                    faceOk = false;
+                    if (badSince === null) badSince = now;
+                    if (now - badSince >= FACE_GRACE_MS) {
+                        goodSince = null;   // hitungan diulang dari awal
+                        setFaceStatus(false, f.reason);
+                        warned = true;
+                    }
+                }
+                if (goodSince !== null) setFaceStatus(true, warned ? "Wajah terdeteksi ✔ hitungan diulang" : "Wajah terdeteksi ✔");
+            }
+
+            if (goodSince === null && now - started > FACE_WAIT_SECONDS * 1000) {
+                stopCamera();
+                state.capture = null;
+                return showResult(false, "Wajah tidak terdeteksi", [["Keterangan", "Pastikan wajah terlihat jelas & lurus ke kamera, lalu scan ulang QR."]], false);
+            }
+
+            if (goodSince !== null) {
+                const elapsed = now - goodSince;
+                if (elapsed >= delayMs && faceOk) return takeShot();
+                $("cam-count-num").textContent = Math.max(1, Math.ceil((delayMs - elapsed) / 1000));
+            } else {
+                $("cam-count-num").textContent = "!";
+            }
+            state.shotTimer = setTimeout(tick, 100);
+        };
+        tick();
+    }
+
+    function setFaceStatus(ok, text) {
+        const el = $("cam-face");
+        const wasBad = el.classList.contains("bad");
+        el.textContent = text;
+        el.classList.toggle("bad", !ok);
+        if (!ok && !wasBad) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; }
+        toggle("cam-face", true);
+        $("cam-wrap").classList.toggle("face-bad", !ok);
+        if (!ok) setCamMsg(text, true);
+        else setCamMsg("Tahan posisi, lihat lurus ke kamera...");
+    }
+
+    // ===================== DETEKSI WAJAH (MediaPipe) =====================
+    const face = { detector: null, loading: null, failed: false, lastTs: 0 };
+
+    function faceActive() { return FACE_CHECK && !!face.detector; }
+
+    function loadFaceDetector() {
+        if (!FACE_CHECK || face.detector || face.failed) return Promise.resolve(face.detector);
+        if (face.loading) return face.loading;
+        face.loading = (async () => {
+            try {
+                const vision = await import(MP_BASE + "/vision_bundle.mjs");
+                const fileset = await vision.FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
+                const make = delegate => vision.FaceDetector.createFromOptions(fileset, {
+                    baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate },
+                    runningMode: "VIDEO",
+                    minDetectionConfidence: 0.6
+                });
+                try { face.detector = await make("GPU"); }
+                catch (e) { face.detector = await make("CPU"); }
+            } catch (e) {
+                console.warn("Deteksi wajah tidak dapat dimuat:", e);
+                face.failed = true;
+            }
+            face.loading = null;
+            return face.detector;
+        })();
+        return face.loading;
+    }
+
+    /** Cek satu frame: wajah ada, utuh di dalam frame, cukup dekat, dan tidak menoleh. */
+    function checkFace(v) {
+        if (!face.detector || !v.videoWidth) return { ok: true };
+        let ts = performance.now();
+        if (ts <= face.lastTs) ts = face.lastTs + 1;
+        face.lastTs = ts;
+        let res;
+        try { res = face.detector.detectForVideo(v, ts); } catch (e) { return { ok: true }; }
+        const list = (res && res.detections) || [];
+        if (!list.length) return { ok: false, reason: "Wajah Anda keluar dari frame" };
+
+        const d = list.reduce((a, b) => (b.boundingBox.width > a.boundingBox.width ? b : a));
+        const bb = d.boundingBox, W = v.videoWidth, H = v.videoHeight, m = 0.03;
+        if (bb.originX < -W * m || bb.originY < -H * m || bb.originX + bb.width > W * (1 + m) || bb.originY + bb.height > H * (1 + m)) {
+            return { ok: false, reason: "Wajah Anda keluar dari frame" };
+        }
+        if (bb.width / W < FACE_MIN_SIZE) return { ok: false, reason: "Wajah terlalu jauh, dekatkan ke kamera" };
+
+        const k = d.keypoints || [];
+        if (k.length >= 3) {   // 0 = mata kanan, 1 = mata kiri, 2 = ujung hidung
+            const eyeDist = Math.abs(k[1].x - k[0].x);
+            const turn = eyeDist > 0 ? (k[2].x - (k[0].x + k[1].x) / 2) / eyeDist : 0;
+            if (Math.abs(turn) > FACE_MAX_TURN) return { ok: false, reason: "Jangan palingkan wajah, lihat lurus ke kamera" };
+        }
+        return { ok: true };
+    }
+    loadFaceDetector();   // dimuat di latar belakang sejak halaman dibuka
 
     function takeShot() {
         const cap = state.capture;
@@ -822,11 +966,6 @@
         identify();
     }
 
-    $("btn-switch-cam").addEventListener("click", () => {
-        state.facing = state.facing === "user" ? "environment" : "user";
-        savePref("abs_facing", state.facing);
-        openCamera();
-    });
     $("btn-cancel-cam").addEventListener("click", goHome);
 
     // Kamera dimatikan saat aplikasi ditinggal, dinyalakan lagi saat kembali
