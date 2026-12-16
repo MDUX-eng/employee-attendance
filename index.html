@@ -165,44 +165,6 @@
         .loc-panel.ok { background: var(--ok-10); }
         .loc-panel.err { background: var(--red-10); }
 
-        /* ===== Saran lokasi terdekat ===== */
-        .nearby { text-align: left; margin-top: 14px; }
-        .nb-map { border-radius: 14px; overflow: hidden; background: #F4F1EA; line-height: 0; }
-        .nb-map svg { display: block; width: 100%; height: auto; }
-        .nb-pos { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--blue-10); border-radius: 12px; padding: 10px 12px; margin-top: 10px; }
-        .nb-pos small { display: block; font-family: var(--head); font-weight: 700; font-size: 0.64rem; letter-spacing: 1.2px; color: var(--blue-80); text-transform: uppercase; }
-        .nb-pos strong { display: block; font-family: var(--head); font-size: 0.86rem; color: var(--ink); }
-        .nb-pos span { font-size: 0.76rem; color: var(--blue-80); }
-        .nb-link { flex-shrink: 0; font-family: var(--head); font-weight: 700; font-size: 0.78rem; color: var(--blue); text-decoration: underline; }
-        .nb-title { font-size: 1rem; margin: 18px 0 10px; }
-        .nb-list { display: flex; flex-direction: column; gap: 10px; }
-        .nb-item { display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--blue-20); border-radius: 14px; padding: 12px; }
-        .nb-item.first { border: 2px solid var(--red); background: #FFF9FA; }
-        .nb-num { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; display: grid; place-items: center; font-family: var(--head); font-weight: 800; font-size: 0.9rem; }
-        .nb-item.first .nb-num { background: var(--red); }
-        .nb-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-        .nb-tag { font-family: var(--head); font-weight: 800; font-size: 0.62rem; letter-spacing: 1.4px; color: var(--red); }
-        .nb-name { font-family: var(--head); font-weight: 700; font-size: 0.92rem; color: var(--ink); line-height: 1.25; }
-        .nb-meta { font-size: 0.82rem; color: var(--blue-80); }
-        .nb-item button { width: auto; flex: none; margin: 0; padding: 10px 14px; font-size: 0.8rem; letter-spacing: 0.3px; }
-        .nb-empty { background: var(--blue-10); border-radius: 12px; padding: 12px 14px; font-size: 0.88rem; }
-        .nb-help { text-align: center; font-size: 0.8rem; color: var(--blue-80); margin: 14px 0 0; line-height: 1.5; }
-
-        /* ===== Detail lokasi ===== */
-        #screen-place { text-align: left; }
-        .pl-back { width: auto; margin: 0 0 12px; padding: 8px 14px; font-size: 0.8rem; }
-        .pl-name { font-size: 1.2rem; margin: 16px 0 4px; }
-        .pl-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
-        .pl-stats div { background: var(--blue-10); border-radius: 12px; padding: 10px; text-align: center; }
-        .pl-stats strong { display: block; font-family: var(--head); font-weight: 800; font-size: 1rem; color: var(--ink); }
-        .pl-stats span { font-size: 0.72rem; color: var(--blue-80); }
-        .pl-coord { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--blue-10); border-radius: 12px; padding: 10px 12px; }
-        .pl-coord small { display: block; font-family: var(--head); font-weight: 700; font-size: 0.64rem; letter-spacing: 1.2px; color: var(--blue-80); }
-        .pl-coord strong { font-family: var(--head); font-size: 0.86rem; color: var(--ink); }
-        .pl-coord button { width: auto; margin: 0; padding: 8px 12px; font-size: 0.78rem; }
-        a.btn-link { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; padding: 17px 16px; border-radius: 12px; background: var(--red); color: #fff; text-decoration: none; font-family: var(--head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.8px; box-shadow: 0 8px 20px rgba(201, 82, 101, 0.3); }
-        a.btn-link svg { width: 20px; height: 20px; }
-
         /* ===== Kamera ===== */
         .cam-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; text-align: left; }
         .cam-head h2 { font-size: 1.1rem; }
@@ -330,19 +292,6 @@
                 <p id="loc-text" class="status-msg"></p>
                 <p id="loc-detail" class="muted"></p>
             </div>
-            <div id="nearby" class="nearby hidden">
-                <div class="nb-map" id="nb-map"></div>
-                <div class="nb-pos">
-                    <div>
-                        <small>Posisi kamu sekarang</small>
-                        <strong id="nb-coord">-</strong>
-                        <span id="nb-acc"></span>
-                    </div>
-                    <a id="nb-mylink" class="nb-link" target="_blank" rel="noopener">Lihat di Maps</a>
-                </div>
-                <h3 class="nb-title">Lokasi absen terdekat</h3>
-                <div class="nb-list" id="nb-list"></div>
-            </div>
             <button id="btn-scan" class="accent big hidden">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
                 SCAN ABSEN
@@ -351,30 +300,7 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
                 KALIBRASI ULANG
             </button>
-            <p id="nb-help" class="nb-help hidden">Lokasi kerjamu tidak ada di daftar?<br><strong>Hubungi Admin</strong> untuk didaftarkan.</p>
         </div>
-    </section>
-
-    <!-- DETAIL LOKASI & RUTE -->
-    <section id="screen-place" class="card screen-anim hidden">
-        <button class="outline pl-back" id="btn-place-back">‹ KEMBALI</button>
-        <div class="nb-map" id="pl-map"></div>
-        <h2 class="pl-name" id="pl-name"></h2>
-        <p class="muted" id="pl-sub" style="margin:0"></p>
-        <div class="pl-stats">
-            <div><strong id="pl-edge">-</strong><span>ke batas area</span></div>
-            <div><strong id="pl-dir">-</strong><span>arah</span></div>
-            <div><strong id="pl-radius">-</strong><span>radius area</span></div>
-        </div>
-        <div class="pl-coord">
-            <div><small>TITIK LOKASI</small><strong id="pl-coord">-</strong></div>
-            <button class="outline" id="btn-copy">SALIN</button>
-        </div>
-        <a id="pl-route" class="btn-link" target="_blank" rel="noopener">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
-            BUKA RUTE DI GOOGLE MAPS
-        </a>
-        <p class="muted" style="margin:14px 0 0">Setelah sampai di dalam area, kembali ke sini lalu tekan <strong>KALIBRASI ULANG</strong>.</p>
     </section>
 
     <!-- KAMERA -->
@@ -440,7 +366,7 @@
 
 <script>
     // ===================== PENGATURAN =====================
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwKiHQcDpM5dDue-nIiHWLqo5pFEbeiH_SStpTtFaR0Vh7hctC0S-Bx3qwKD1H3jr7o5g/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzrOwWVgHwZnA10RdUSBG08sPNhen3BXj8U63uxwQxyQH1G38a5VQMBwH26zPdngAMwoQ/exec";
     const PHOTO_MAX_SIZE = 960;        // sisi terpanjang foto (pixel)
     const PHOTO_QUALITY = 0.7;         // kualitas JPEG (0-1), ~100 KB per foto
     const WATERMARK_WIDTH = 0.22;      // lebar logo watermark (bagian dari lebar foto)
@@ -486,7 +412,7 @@
 
     function show(screen) {
         state.screen = screen;
-        ["home", "place", "camera", "confirm", "result"].forEach(s =>
+        ["home", "camera", "confirm", "result"].forEach(s =>
             $("screen-" + s).classList.toggle("hidden", s !== screen));
         const el = $("screen-" + screen);
         el.classList.remove("screen-anim"); void el.offsetWidth; el.classList.add("screen-anim");
@@ -652,13 +578,11 @@
         const out = await api("status", { lat: coords.lat, lng: coords.lng });
         if (!out.ok) throw new Error(out.error);
         if (!out.valid) {
-            const nearby = Array.isArray(out.nearby) ? out.nearby : null;
-            let detail;
-            if (nearby && nearby.length) detail = `Lokasi absen terdekat ${fmtDist(nearby[0].edge)} dari posisimu. Pindah ke salah satu lokasi di bawah, lalu kalibrasi ulang.`;
-            else if (nearby) detail = "Tidak ada lokasi absen dalam jarak dekat dari posisimu.";
-            else detail = out.nearest != null ? `Lokasi terdaftar terdekat ±${out.nearest} m · ${accText}` : "Belum ada lokasi di database";
-            if (coords.accuracy > 50) detail += " Akurasi GPS masih lemah, coba kalibrasi ulang di area terbuka.";
-            return { ok: false, message: out.message, detail, nearby, coords };
+            let detail = out.nearest != null
+                ? `Lokasi terdaftar terdekat ±${out.nearest} m · ${accText}`
+                : "Belum ada lokasi di database";
+            if (coords.accuracy > 50) detail += " · Akurasi masih lemah, coba kalibrasi ulang di area terbuka.";
+            return { ok: false, message: out.message, detail };
         }
         state.coords = coords;
         state.location = out.name;
@@ -725,133 +649,7 @@
         toggle("home-loading", false);
         toggle("home-content", true);
         toggle("btn-scan", r.ok);
-        renderNearby(r.ok ? null : r);
     }
-
-    // ===================== SARAN LOKASI TERDEKAT =====================
-    function fmtDist(m) {
-        m = Math.max(0, Math.round(m));
-        return m < 1000 ? m + " m" : (m / 1000).toFixed(1).replace(".", ",") + " km";
-    }
-    function fmtCoord(lat, lng) {
-        return lat.toFixed(5).replace(".", ",") + " · " + lng.toFixed(5).replace(".", ",");
-    }
-    function routeUrl(p) { return "https://www.google.com/maps/dir/?api=1&destination=" + p.lat + "," + p.lng; }
-
-    /** Peta mini sederhana (digambar sendiri, tanpa Google Maps): posisi kamu + lokasi bernomor. */
-    function drawMap(me, places, highlight) {
-        const W = 358, H = 230, PAD = 34;
-        const k = Math.cos(me.lat * Math.PI / 180) * 111320;
-        const xy = p => ({ x: (p.lng - me.lng) * k, y: -(p.lat - me.lat) * 110540 });
-        const pts = places.map(xy);
-        let minX = 0, maxX = 0, minY = 0, maxY = 0;
-        pts.forEach(q => { minX = Math.min(minX, q.x); maxX = Math.max(maxX, q.x); minY = Math.min(minY, q.y); maxY = Math.max(maxY, q.y); });
-        const spanX = Math.max(maxX - minX, 300), spanY = Math.max(maxY - minY, 300);
-        const sc = Math.min((W - 2 * PAD) / spanX, (H - 2 * PAD) / spanY);
-        const ox = W / 2 - (minX + maxX) / 2 * sc, oy = H / 2 - (minY + maxY) / 2 * sc;
-        const P = q => ({ x: ox + q.x * sc, y: oy + q.y * sc });
-        const u = P({ x: 0, y: 0 });
-        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`;
-        svg += `<defs><clipPath id="mclip"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#mclip)">`;
-        for (let i = 1; i < 6; i++) svg += `<path d="M0 ${i * H / 6}H${W}M${i * W / 6} 0V${H}" stroke="#E6E0D3" stroke-width="1"/>`;
-        // garis ke lokasi yang disorot (sampai batas area)
-        if (places[highlight]) {
-            const c = P(pts[highlight]);
-            const p = places[highlight];
-            const t = p.center > 0 ? Math.max(0, (p.center - p.radius) / p.center) : 0;
-            const e = { x: u.x + (c.x - u.x) * t, y: u.y + (c.y - u.y) * t };
-            svg += `<line x1="${u.x}" y1="${u.y}" x2="${e.x}" y2="${e.y}" stroke="#C95265" stroke-width="2.5" stroke-dasharray="6 5"/>`;
-            const short = Math.hypot(e.x - u.x, e.y - u.y) < 70;
-            const mx = Math.min(W - 34, Math.max(34, short ? u.x : (u.x + e.x) / 2));
-            const my = Math.min(H - 14, Math.max(14, short ? u.y - 28 : (u.y + e.y) / 2 - 14));
-            const label = fmtDist(p.edge);
-            const lw = label.length * 6.6 + 14;
-            svg += `<rect x="${mx - lw / 2}" y="${my - 10}" width="${lw}" height="20" rx="10" fill="#fff" stroke="#C95265"/>`;
-            svg += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="11" fill="#B4364B">${label}</text>`;
-        }
-        places.forEach((p, i) => {
-            const c = P(pts[i]);
-            const r = Math.max(10, p.radius * sc);
-            const hot = i === highlight;
-            svg += `<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${hot ? "rgba(201,82,101,.10)" : "rgba(76,102,119,.08)"}" stroke="${hot ? "#C95265" : "#4C6677"}" stroke-width="1.5" stroke-dasharray="4 4"/>`;
-            svg += `<circle cx="${c.x}" cy="${c.y}" r="11" fill="${hot ? "#C95265" : "#4C6677"}" stroke="#fff" stroke-width="2"/>`;
-            svg += `<text x="${c.x}" y="${c.y + 4}" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="11" fill="#fff">${places.length > 1 ? i + 1 : "★"}</text>`;
-        });
-        svg += `<circle cx="${u.x}" cy="${u.y}" r="16" fill="rgba(47,128,237,.18)"/><circle cx="${u.x}" cy="${u.y}" r="7" fill="#2F80ED" stroke="#fff" stroke-width="2.5"/>`;
-        const ly = u.y + 30 > H - 4 ? u.y - 22 : u.y + 26;
-        svg += `<rect x="${u.x - 34}" y="${ly - 13}" width="68" height="18" rx="9" fill="#24313A"/><text x="${u.x}" y="${ly}" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="700" font-size="10" fill="#fff">Posisi kamu</text>`;
-        svg += `</g><g transform="translate(${W - 20} 22)"><circle r="12" fill="#fff" stroke="#DBE0E4"/><path d="M0 -8 L4 2 L0 0 L-4 2 Z" fill="#C95265"/><text y="9" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="7" fill="#4C6677">U</text></g></svg>`;
-        return svg;
-    }
-
-    function renderNearby(r) {
-        const vis = !!(r && r.nearby && r.coords);
-        toggle("nearby", vis);
-        toggle("nb-help", vis);
-        if (!vis) return;
-        const me = r.coords, list = r.nearby;
-        $("nb-map").innerHTML = list.length ? drawMap(me, list, 0) : "";
-        toggle("nb-map", list.length > 0);
-        $("nb-coord").textContent = fmtCoord(me.lat, me.lng);
-        $("nb-acc").textContent = `Akurasi GPS ±${me.accuracy} m · ${gpsQuality(me.accuracy).text}`;
-        $("nb-mylink").href = "https://www.google.com/maps/search/?api=1&query=" + me.lat + "," + me.lng;
-        const box = $("nb-list");
-        box.replaceChildren();
-        if (!list.length) {
-            const p = document.createElement("div");
-            p.className = "nb-empty";
-            p.textContent = "Tidak ada lokasi absen terdaftar di sekitar posisimu.";
-            box.appendChild(p);
-            return;
-        }
-        list.forEach((p, i) => {
-            const item = document.createElement("div");
-            item.className = "nb-item" + (i === 0 ? " first" : "");
-            const num = document.createElement("span");
-            num.className = "nb-num";
-            num.textContent = i + 1;
-            const info = document.createElement("div");
-            info.className = "nb-info";
-            if (i === 0) {
-                const tag = document.createElement("span");
-                tag.className = "nb-tag";
-                tag.textContent = "TERDEKAT";
-                info.appendChild(tag);
-            }
-            const name = document.createElement("span");
-            name.className = "nb-name";
-            name.textContent = p.name;
-            const meta = document.createElement("span");
-            meta.className = "nb-meta";
-            meta.textContent = `${fmtDist(p.edge)} · arah ${p.dir}`;
-            info.append(name, meta);
-            const btn = document.createElement("button");
-            btn.className = i === 0 ? "accent" : "outline";
-            btn.textContent = "Rute";
-            btn.addEventListener("click", () => openPlace(me, p));
-            item.append(num, info, btn);
-            box.appendChild(item);
-        });
-    }
-
-    function openPlace(me, p) {
-        show("place");
-        $("pl-map").innerHTML = drawMap(me, [p], 0);
-        $("pl-name").textContent = p.name;
-        $("pl-sub").textContent = `Kamu perlu masuk ke radius ${fmtDist(p.radius)} dari titik lokasi.`;
-        $("pl-edge").textContent = fmtDist(p.edge);
-        $("pl-dir").textContent = p.dir;
-        $("pl-radius").textContent = fmtDist(p.radius);
-        $("pl-coord").textContent = p.lat + ", " + p.lng;
-        $("pl-route").href = routeUrl(p);
-        $("btn-copy").textContent = "SALIN";
-        $("btn-copy").onclick = async () => {
-            const text = p.lat + "," + p.lng;
-            try { await navigator.clipboard.writeText(text); $("btn-copy").textContent = "TERSALIN ✔"; }
-            catch (e) { window.prompt("Salin koordinat ini:", text); }
-        };
-    }
-    $("btn-place-back").addEventListener("click", () => show("home"));
 
     $("btn-calib-done").addEventListener("click", () => { if (state.calib) state.calib.finish(); });
     $("btn-refresh").addEventListener("click", goHome);
