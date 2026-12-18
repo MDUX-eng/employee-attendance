@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#4C6677">
-    <title>Absensi Karyawan · PT Mitra Dinamika Utama</title>
+    <title>BETA Absensi Karyawan · PT Mitra Dinamika Utama</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -29,6 +29,9 @@
             --ok: #3F8A68;
             --ok-10: #E8F3EE;
             --warn: #B7822A;
+            --amber: #F2A65A;      /* hanya untuk latar/garis, jangan untuk teks */
+            --amber-10: #FFF4E5;
+            --amber-ink: #7A4A12;
             --radius: 18px;
             --shadow: 0 12px 32px rgba(76, 102, 119, 0.14);
             --head: "Montserrat", system-ui, sans-serif;
@@ -67,7 +70,7 @@
         .brand img { height: 38px; width: auto; display: block; }
         .brand-text { border-left: 1px solid rgba(255,255,255,0.35); padding-left: 12px; min-width: 0; }
         .brand-text strong { display: block; font-family: var(--head); font-weight: 700; font-size: 0.95rem; letter-spacing: 0.3px; }
-        .brand-text span { display: block; font-size: 0.75rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .brand-text > span { display: block; font-size: 0.75rem; opacity: 0.8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .clock { text-align: right; flex-shrink: 0; }
         .clock-time { font-family: var(--head); font-weight: 700; font-size: 1.35rem; letter-spacing: 0.5px; line-height: 1.1; }
         .clock-date { font-size: 0.72rem; opacity: 0.8; }
@@ -215,18 +218,16 @@
         }
         .badge.masuk { background: var(--blue); }
         .badge.pulang { background: var(--red); }
+        .badge.lembur { background: var(--amber); color: #14213D; font-size: 1.1rem; letter-spacing: 2px; padding: 9px 22px; white-space: nowrap; }
+        #screen-confirm.is-confirm #photo-preview { max-height: 140px; object-fit: cover; }
+        .actions { display: flex; flex-direction: column; }
         #photo-preview { width: 100%; border-radius: 14px; margin-top: 16px; display: block; }
         .review-box { text-align: left; margin: 14px 0; border-radius: 14px; background: var(--blue-10); padding: 4px 16px; font-size: 0.92rem; word-break: break-word; }
         .review-box .row { display: flex; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--blue-20); }
         .review-box .row:last-child { border-bottom: 0; }
         .review-box .k { color: var(--blue-80); flex-shrink: 0; }
         .review-box .v { color: var(--ink); font-weight: 700; text-align: right; }
-        #confirm-error { font-size: 0.95rem; text-align: left; justify-content: flex-start; line-height: 1.4; }
-        .note { text-align: left; margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: var(--blue-10); color: var(--ink); font-size: 0.92rem; line-height: 1.45; }
-        .note.warn { background: #FFF4E5; border: 1.5px solid #F2A65A; }
-        button.busy:disabled { opacity: 0.85; }
-        .btn-spin { width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.9s linear infinite; flex-shrink: 0; }
-        .version { display: block; margin-top: 4px; font-size: 0.7rem; color: var(--blue-60); }
+        #confirm-error, #lembur-error { font-size: 0.95rem; text-align: left; justify-content: flex-start; line-height: 1.4; }
 
         /* ===== Hasil ===== */
         .big-icon { width: 96px; height: 96px; border-radius: 50%; margin: 6px auto 14px; display: grid; place-items: center; color: #fff; font-size: 48px; font-weight: 800; font-family: var(--head); line-height: 1; }
@@ -239,6 +240,39 @@
         .screen-anim { animation: rise 0.3s ease-out; }
         @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
         footer { text-align: center; font-size: 0.75rem; color: var(--blue-60); padding: 4px 0 24px; }
+
+        /* ===== BETA ===== */
+        .beta-tag { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: var(--amber); color: #14213D; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.5px; vertical-align: middle; }
+        .brand-text .beta-tag { display: inline-block; opacity: 1; overflow: visible; font-size: 0.62rem; }
+        .field-label { display: block; text-align: left; font-weight: 700; font-size: 0.9rem; margin: 14px 0 6px; color: var(--ink); }
+        .field { width: 100%; box-sizing: border-box; border: 2px solid var(--blue-80); border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 16px; color: var(--ink); background: var(--white); }
+        textarea.field { min-height: 96px; resize: vertical; }
+        .field:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-20); }
+        .field.invalid { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-10); }
+        .question { text-align: left; margin: 12px 0; padding: 14px 16px; border-radius: 14px; background: var(--amber-10); border: 1.5px solid var(--amber); }
+        .question p { margin: 0 0 4px; font-family: var(--head); font-size: 1rem; line-height: 1.35; font-weight: 700; color: var(--ink); }
+        .note { text-align: left; margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: var(--blue-10); color: var(--ink); font-size: 0.92rem; line-height: 1.45; }
+        .note.warn { background: var(--amber-10); border: 1.5px solid var(--amber); }
+        .thumbs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+        .thumbs.locked { pointer-events: none; opacity: 0.7; }
+        .thumb { position: relative; border-radius: 10px; overflow: hidden; background: var(--blue-10); aspect-ratio: 3 / 4; }
+        .thumb.empty { border: 2px dashed var(--blue-60); background: none; display: grid; place-items: center; color: var(--blue-80); font-size: 0.85rem; font-family: var(--head); font-weight: 600; }
+        .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .thumb span { position: absolute; left: 0; right: 0; bottom: 0; padding: 3px 6px; background: rgba(0,0,0,0.6); color: #fff; font-size: 0.78rem; font-weight: 700; }
+        .thumb button { position: absolute; top: 2px; right: 2px; width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; font-size: 1rem; background: rgba(0,0,0,0.6); border: 0; }
+        .thumb button::before { content: ""; position: absolute; inset: -4px; }
+        .hint { text-align: left; font-size: 0.9rem; color: var(--text); margin: 4px 0 0; line-height: 1.4; }
+        .checklist { list-style: none; text-align: left; margin: 8px 0 0; padding: 0; font-size: 0.9rem; line-height: 1.6; }
+        .checklist li.ok { color: var(--ok); font-weight: 700; }
+        .checklist li.no { color: var(--red); }
+        button.lembur { background: var(--amber-10); border-color: #C9822E; color: var(--amber-ink); }
+        button.lembur:hover:not(:disabled) { background: #FCE6C6; border-color: #C9822E; color: var(--amber-ink); }
+        button.lembur.utama { background: var(--amber); border-color: var(--amber); color: #14213D; }
+        button.wa { background: #18794A; border-color: #18794A; }
+        button.wa:hover:not(:disabled) { background: #136339; border-color: #136339; }
+        button.busy:disabled { opacity: 0.85; }
+        .btn-spin { width: 18px; height: 18px; border: 3px solid rgba(255,255,255,0.4); border-top-color: #fff; border-radius: 50%; animation: spin 0.9s linear infinite; flex-shrink: 0; }
+        #btn-lembur-kirim { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 2; }
     </style>
 </head>
 <body>
@@ -248,7 +282,7 @@
         <div class="brand">
             <img src="data:image/png;base64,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" alt="MITRA">
             <div class="brand-text">
-                <strong>Absensi</strong>
+                <strong>Absensi <span class="beta-tag">BETA</span></strong>
                 <span>PT Mitra Dinamika Utama</span>
             </div>
         </div>
@@ -341,18 +375,54 @@
         <div id="confirm-content" class="hidden">
             <p class="hello-sub">Konfirmasi absen</p>
             <h2 id="confirm-hello"></h2>
-            <p class="muted" style="margin:0 0 8px">Absen sebagai</p>
+            <p class="muted" id="confirm-label" style="margin:0 0 8px">Absen sebagai</p>
             <div id="confirm-badge" class="badge"></div>
+            <div id="confirm-question" class="question hidden">
+                <p id="question-text" aria-live="polite"></p>
+                <div id="pemanggil-wrap" class="hidden">
+                    <label class="field-label" for="pemanggil">Dipanggil oleh siapa?</label>
+                    <input id="pemanggil" class="field" maxlength="60" placeholder="Contoh: Pak Ahmad" autocomplete="off" enterkeyhint="done">
+                </div>
+            </div>
             <div id="confirm-note" class="note hidden" role="status"></div>
             <img id="photo-preview" alt="Foto absen">
             <div id="confirm-detail" class="review-box"></div>
             <p id="confirm-error" class="status-msg msg-err hidden" role="alert"></p>
-            <button id="btn-submit" class="accent big">ABSEN</button>
+            <div id="confirm-actions" class="actions">
+                <button id="btn-submit" class="accent big">ABSEN</button>
+                <button id="btn-alt" class="outline big hidden"></button>
+                <button id="btn-lembur" class="lembur big hidden">PULANG + LEMBUR</button>
+            </div>
             <div class="btn-row">
                 <button class="outline" id="btn-retake">FOTO ULANG</button>
                 <button class="outline" id="btn-cancel-confirm">BATAL</button>
             </div>
         </div>
+    </section>
+
+    <!-- FORM LEMBUR -->
+    <section id="screen-lembur" class="card screen-anim hidden">
+        <p class="hello-sub">Pulang + ajukan lembur</p>
+        <h2 id="lembur-hello"></h2>
+        <div id="lembur-pulih" class="note hidden" role="status"></div>
+        <div id="lembur-estimasi" class="note hidden" role="status"></div>
+        <label class="field-label" for="lembur-kerja">Pekerjaan lemburnya apa saja?</label>
+        <textarea id="lembur-kerja" class="field" maxlength="1000" enterkeyhint="done" placeholder="Tulis minimal 1 kalimat. Contoh: tarik kabel panel B, terminasi 12 titik, rapikan area"></textarea>
+        <p class="field-label" id="lembur-foto-label">Foto kerja</p>
+        <p class="hint" id="lembur-rule"></p>
+        <ul id="lembur-checklist" class="checklist" aria-live="polite"></ul>
+        <div id="lembur-thumbs" class="thumbs" role="group" aria-labelledby="lembur-foto-label"></div>
+        <p id="lembur-proses" class="hint hidden">Memproses foto...</p>
+        <div class="btn-row">
+            <button class="outline" id="btn-foto-kamera">AMBIL FOTO</button>
+            <button class="outline" id="btn-foto-galeri">DARI GALERI</button>
+        </div>
+        <input id="input-kamera" type="file" accept="image/*" capture="environment" class="hidden">
+        <input id="input-galeri" type="file" accept="image/*" multiple class="hidden">
+        <p id="lembur-error" class="status-msg msg-err hidden" role="alert"></p>
+        <p id="lembur-sending" class="hint hidden">Sedang mengirim. Jangan tutup halaman ini (bisa sampai 1 menit kalau sinyal lemah).</p>
+        <button id="btn-lembur-kirim" class="accent big">KIRIM PULANG + LEMBUR</button>
+        <button class="outline" id="btn-lembur-batal">KEMBALI</button>
     </section>
 
     <!-- HASIL -->
@@ -361,21 +431,26 @@
         <div id="result-tag" class="tag-sent hidden">✔ DATA TELAH TERKIRIM</div>
         <h2 id="result-title"></h2>
         <div id="result-detail" class="review-box hidden"></div>
-        <div id="result-note" class="note hidden" role="status"></div>
         <p id="result-countdown" class="muted hidden"></p>
+        <div id="result-note" class="note hidden" role="status"></div>
+        <p id="wa-hint" class="hint hidden"></p>
+        <button id="btn-wa" class="wa big hidden">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg>
+            KIRIM KE GRUP WA
+        </button>
         <div class="btn-row">
             <button class="outline" id="btn-result-home">SELESAI</button>
             <button id="btn-result-next" class="accent">SCAN LAGI</button>
         </div>
     </section>
 
-    <footer>© PT Mitra Dinamika Utama<span class="version" id="version-text"></span></footer>
+    <footer>© PT Mitra Dinamika Utama</footer>
 </main>
 
 <script>
     // ===================== PENGATURAN =====================
-    const WEB_VERSION = "9.5";         // versi website ini (tampil di bawah halaman & di watermark foto)
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgJQGJcyEG9eEuE0_lMK7DvGhT_mYcN8Xu3ijvDAMfLR__XbrZgN7_O-gjR5Xnak-Jvw/exec";
+    // BETA: isi dengan URL /exec dari deployment Apps Script di SALINAN spreadsheet (bukan yang live)
+    const SCRIPT_URL = "PASTE_URL_EXEC_BETA_DI_SINI";
     const PHOTO_MAX_SIZE = 960;        // sisi terpanjang foto (pixel)
     const PHOTO_QUALITY = 0.7;         // kualitas JPEG (0-1), ~100 KB per foto
     const WATERMARK_WIDTH = 0.22;      // lebar logo watermark (bagian dari lebar foto)
@@ -401,6 +476,39 @@
     const CALIB_MIN_SAMPLES = 3;       // jumlah minimal sampel GPS sebelum boleh selesai otomatis
     const CALIB_QUICK_SECONDS = 8;     // kalibrasi singkat saat lokasi diperbarui otomatis dari layar kamera
 
+    // Lembur (angka final dicek lagi oleh server dari tab Setting)
+    const LEMBUR_MIN_FOTO = 2;         // minimal foto kerja
+    const LEMBUR_JARAK_MENIT = 30;     // foto pertama dan terakhir minimal berjarak segini menit
+    const LEMBUR_MAX_FOTO = 6;
+    const LEMBUR_FOTO_SIZE = 1024;     // sisi terpanjang foto lembur (pixel); kecil supaya cepat terkirim di sinyal lemah
+    const LEMBUR_FOTO_QUALITY = 0.6;   // kualitas JPEG foto lembur
+
+    // Perangkat: ID acak tersimpan di browser ini, model HP, dan IP publik (dicatat, tidak menolak absen)
+    const DEVICE = { id: "", model: "", ip: "" };
+    (function initDevice() {
+        try {
+            DEVICE.id = localStorage.getItem("absensi_device_id") || "";
+            if (!DEVICE.id) {
+                DEVICE.id = "D-" + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+                localStorage.setItem("absensi_device_id", DEVICE.id);
+            }
+        } catch (e) { DEVICE.id = "S-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }   // sementara: tidak dipakai untuk tanda HP bersama
+        const ua = navigator.userAgent || "";
+        const m = ua.match(/Android [\d.]+; ([^;)]+)/) || ua.match(/(iPhone|iPad)/);
+        let model = m ? m[1].replace(/ Build\/.*/, "").trim() : "";
+        if (model === "K") model = "";   // Chrome Android menyembunyikan model ("K")
+        DEVICE.model = model || ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "") + " · " + ua.slice(0, 60);
+        if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+            navigator.userAgentData.getHighEntropyValues(["model", "platformVersion"]).then(v => {
+                if (v.model) DEVICE.model = v.model + (v.platformVersion ? " (" + navigator.userAgentData.platform + " " + v.platformVersion + ")" : "");
+            }).catch(() => {});
+        }
+        // IP hanya info (banyak HP operator seluler berbagi IP yang sama), bukan bukti
+        const ipCtrl = window.AbortController ? new AbortController() : null;
+        if (ipCtrl) setTimeout(() => ipCtrl.abort(), 5000);
+        fetch("https://api.ipify.org?format=json", ipCtrl ? { signal: ipCtrl.signal } : {}).then(r => r.json()).then(j => { DEVICE.ip = j.ip || ""; }).catch(() => {});
+    })();
+
     // ===================== STATE =====================
     const $ = id => document.getElementById(id);
     const state = {
@@ -411,37 +519,21 @@
         scanTimer: null,
         shotTimer: null,   // hitung mundur sebelum foto
         detector: null,
-        capture: null,     // { qr, lookup (promise identify), counting, frame (canvas), photo, requestId, user }
+        capture: null,     // { qr, lookup (promise identify), counting, frame (canvas), photo, requestId, user, next }
+        lemburPhotos: [],  // [{ data (jpeg base64 dataURL), time (ms), src ("exif" / "file") }]
+        lemburFor: null,   // requestId absen yang punya isian form lembur saat ini
+        processing: 0,     // jumlah proses foto lembur yang sedang berjalan
+        waShare: null,     // { text, files } untuk tombol Kirim ke WA
         submitting: false,
         countdown: null,
         calib: null,       // kalibrasi GPS yang sedang berjalan { finish, cancel }
         run: 0,            // penanda proses terbaru (agar hasil proses lama diabaikan)
-        screen: "home",
-        serverVersion: ""  // versi Code.gs yang menjawab (dari server)
+        screen: "home"
     };
-
-    function renderVersion() {
-        const sv = state.serverVersion;
-        $("version-text").textContent = "Web v" + WEB_VERSION + (sv ? " · Server v" + sv : "") +
-            (sv && sv !== WEB_VERSION ? " (versi beda, lapor Admin)" : "");
-    }
-    renderVersion();
-
-    function showNote(id, text, warn) {
-        const el = $(id);
-        el.textContent = text || "";
-        el.className = "note" + (warn ? " warn" : "") + (text ? "" : " hidden");
-    }
-
-    function spinner() {
-        const s = document.createElement("span");
-        s.className = "btn-spin";
-        return s;
-    }
 
     function show(screen) {
         state.screen = screen;
-        ["home", "camera", "confirm", "result"].forEach(s =>
+        ["home", "camera", "confirm", "lembur", "result"].forEach(s =>
             $("screen-" + s).classList.toggle("hidden", s !== screen));
         const el = $("screen-" + screen);
         el.classList.remove("screen-anim"); void el.offsetWidth; el.classList.add("screen-anim");
@@ -493,7 +585,7 @@
             res = await fetch(SCRIPT_URL, {
                 method: "POST",
                 headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({ action, ...data }),
+                body: JSON.stringify({ action, device: DEVICE, clientNow: Date.now(), ...data }),
                 signal: ctrl ? ctrl.signal : undefined
             });
         } catch (e) {
@@ -503,11 +595,8 @@
             clearTimeout(timer);
         }
         if (!res.ok) throw new Error("Server sedang gangguan (kode " + res.status + "). Coba lagi 1 menit lagi. Kalau tetap gagal, foto layar ini dan kirim ke Admin.");
-        let out;
-        try { out = await res.json(); }
+        try { return await res.json(); }
         catch (e) { throw new Error("Jawaban server tidak terbaca. Coba lagi; kalau tetap gagal, foto layar ini dan kirim ke Admin."); }
-        if (out && out.version && out.version !== state.serverVersion) { state.serverVersion = out.version; renderVersion(); }
-        return out;
     }
 
     // ===================== KALIBRASI GPS =====================
@@ -613,7 +702,7 @@
         const coords = await calibrate(opts);
         if (opts.onValidate) opts.onValidate();
         const accText = `akurasi GPS ±${coords.accuracy} m (${gpsQuality(coords.accuracy).text}, ${coords.samples} sampel)`;
-        const out = await api("status", { lat: coords.lat, lng: coords.lng });
+        const out = await api("status", { lat: coords.lat, lng: coords.lng, accuracy: coords.accuracy });
         if (!out.ok) throw new Error(out.error);
         if (!out.valid) {
             let detail = out.nearest != null
@@ -622,7 +711,7 @@
             detail += coords.accuracy > 50
                 ? `Sinyal GPS lemah (±${coords.accuracy} m): pindah ke area terbuka, lalu tekan COBA LAGI. `
                 : "Kalau kamu memang di lokasi kerja: pindah ke area terbuka, lalu tekan COBA LAGI. ";
-            detail += "Kalau ini lokasi kerja baru: hubungi koordinator/Admin supaya lokasinya didaftarkan.";
+            detail += "Kalau ini lokasi kerja baru: jangan pulang dulu, foto lokasinya dan minta koordinator mendaftarkan lokasi ini (harus H-1).";
             return { ok: false, message: (out.message || "Lokasi ini belum terdaftar") + ". Absen belum bisa.", detail };
         }
         state.coords = coords;
@@ -656,6 +745,14 @@
         toggle("calib-done-icon", ready);
     }
 
+    function resetAbsenState() {
+        state.waShare = null;
+        state.capture = null;
+        state.lemburPhotos = [];
+        state.lemburFor = null;
+        clearDraft();
+    }
+
     function showHomeResult(r) {
         $("loc-text").textContent = r.message;
         $("loc-text").className = "status-msg " + (r.ok ? "msg-ok" : "msg-err");
@@ -672,7 +769,7 @@
         stopCalibration();
         stopCamera();
         stopCountdown();
-        state.capture = null;
+        resetAbsenState();
         const run = ++state.run;
         show("home");
         // Kembali dari BATAL / SELESAI: lokasi yang masih baru tidak perlu dikalibrasi ulang
@@ -723,7 +820,7 @@
         stopCalibration();
         stopCamera();
         stopCountdown();
-        state.capture = null;
+        resetAbsenState();
         const run = ++state.run;
         show("camera");
         setCamMsg("Membuka kamera...");
@@ -840,7 +937,7 @@
     }
 
     /** Foto akhir = frame + cap nama, lokasi, jam. */
-    function stampPhoto(frame, user, action) {
+    function stampPhoto(frame, user) {
         const c = document.createElement("canvas");
         c.width = frame.width;
         c.height = frame.height;
@@ -850,8 +947,7 @@
         const pad = Math.round(fs * 0.5);
         const lines = [
             user.nama + " (" + user.userId + ")",
-            state.location + " · " + new Date().toLocaleString("id-ID"),
-            "ABSEN " + String(action || "").toUpperCase() + " · Absensi v" + WEB_VERSION
+            state.location + " · " + new Date().toLocaleString("id-ID")
         ];
         const barH = lines.length * (fs + pad) + pad;
         ctx.fillStyle = "rgba(0,0,0,0.55)";
@@ -898,7 +994,7 @@
         // Hasil pengenalan datang saat hitung mundur: tampilkan nama, atau langsung hentikan bila QR ditolak
         cap.lookup.then(out => {
             if (state.capture !== cap || !cap.counting) return;
-            if (out.ok && out.valid && !out.next.blocked) {
+            if (out.ok && out.valid) {
                 $("cam-count-name").textContent = "Halo " + out.nama + ", bersiap!";
             } else {
                 stopCamera();
@@ -1051,11 +1147,49 @@
 
     // Kamera dimatikan saat aplikasi ditinggal, dinyalakan lagi saat kembali
     document.addEventListener("visibilitychange", () => {
-        if (state.screen !== "camera") return;   // hitung mundur layar hasil berhenti sendiri saat halaman ditinggal
+        if (state.screen === "lembur" && document.hidden) saveDraft();
+        if (state.screen !== "camera") return;
         if (document.hidden) stopCamera(); else openCamera();
     });
 
     // ===================== KENALI KARYAWAN & KONFIRMASI =====================
+    function lemburRule() {
+        const n = state.capture && state.capture.next;
+        const r = (n && n.lemburRule) || {};
+        return {
+            minFoto: r.minFoto != null ? r.minFoto : LEMBUR_MIN_FOTO,
+            jarak: r.jarak != null ? r.jarak : LEMBUR_JARAK_MENIT,
+            max: r.max || LEMBUR_MAX_FOTO
+        };
+    }
+    const jamTitik = s => String(s || "").replace(":", ".");
+
+    function statusText(status, next) {
+        if (status === "Tepat") return "Tepat waktu";
+        if (status === "Telat" && next && next.jadwalMasuk) return "Telat (jadwal " + jamTitik(next.jadwalMasuk) + ")";
+        return status || "";
+    }
+
+    /** Kalimat penjelasan status untuk karyawan (layar konfirmasi Masuk). */
+    function statusNote(next) {
+        const jm = next && next.jadwalMasuk ? jamTitik(next.jadwalMasuk) : "";
+        if (next.status === "Telat") return "Kamu telat. Kalau ada alasan, sampaikan ke koordinator. (Uji coba: tidak ada potongan gaji.)";
+        if (next.status === "Masuk awal") return "Masuk awal: jam sebelum " + (jm || "jadwal") + " hanya dibayar kalau diajukan lembur saat pulang.";
+        if (next.status === "Hari libur") return "Hari libur: semua jam dihitung lembur. Saat pulang, pilih PULANG + LEMBUR.";
+        if (next.status === "Panggilan lembur") return "Sesi panggilan lembur. Saat selesai, pilih PULANG + LEMBUR supaya jamnya dihitung.";
+        return "";
+    }
+
+    function confirmButtons() {
+        return [$("btn-submit"), $("btn-alt"), $("btn-lembur"), $("btn-retake"), $("btn-cancel-confirm")];
+    }
+
+    function showNote(id, text, kind) {
+        const el = $(id);
+        el.textContent = text || "";
+        el.className = "note " + (kind || "") + (text ? "" : " hidden");
+    }
+
     async function identify() {
         show("confirm");
         toggle("confirm-loading", true);
@@ -1066,129 +1200,671 @@
             if (state.capture !== cap) return;
             if (!out.ok) throw new Error(out.error);
             if (!out.valid) return showResult(false, out.message || "ID card tidak dikenali", [], false);
-            if (out.next.blocked) {
-                return showResult(false, "Absen belum bisa dilakukan", [["Nama", out.nama], ["Keterangan", out.next.message]], false);
-            }
-
             const user = { userId: out.userId, nama: out.nama };
             cap.user = user;
-            cap.action = out.next.action;
-            cap.photo = stampPhoto(cap.frame, user, out.next.action);
+            cap.next = out.next;
+            cap.photo = stampPhoto(cap.frame, user);
 
-            $("confirm-hello").textContent = "Halo " + out.nama;
-            setBadge("confirm-badge", out.next.action);
-            $("photo-preview").src = cap.photo;
-            renderRows("confirm-detail", [
-                ["Lokasi", state.location],
-                ["Waktu", new Date().toLocaleString("id-ID")],
-                ["Terakhir", out.next.lastText]
-            ]);
-            showNote("confirm-note", "", false);
-            toggle("confirm-error", false);
-            const sub = $("btn-submit");
-            sub.disabled = false;
-            sub.textContent = "ABSEN " + String(out.next.action || "").toUpperCase();
-            $("btn-retake").disabled = false;
-            $("btn-cancel-confirm").disabled = false;
-            toggle("confirm-loading", false);
-            toggle("confirm-content", true);
+            // Absen dalam jeda 1 jam: tidak dihitung, tapi tetap dikirim supaya tercatat di Log Aktivitas
+            if (out.next.kind === "ignore") {
+                return sendAbsen({}, { autoIgnore: true });
+            }
+            renderConfirm();
         } catch (err) {
             showResult(false, "Gagal mengenali ID card", [["Keterangan", err.message]], false);
         }
     }
 
-    $("btn-submit").addEventListener("click", async () => {
+    /**
+     * Isi layar konfirmasi sesuai keadaan:
+     *  masuk, pulang, pulang-awal (belum jam pulang), pulang-lembur (sesi panggilan / hari libur),
+     *  confirm (sudah Pulang: dipanggil lagi?), confirm-ya (isi nama pemanggil).
+     */
+    function renderConfirm() {
+        const cap = state.capture;
+        if (!cap || !cap.next) return;
+        const n = cap.next;
+        let mode = cap.mode;
+        if (!mode || (mode.indexOf("confirm") === 0) !== (n.kind === "confirm")) {
+            if (n.kind === "confirm") mode = "confirm";
+            else if (n.action === "Masuk") mode = "masuk";
+            else if (n.libur || n.sesi === "Panggilan lembur") mode = "pulang-lembur";
+            else if (n.awal) mode = "pulang-awal";
+            else mode = "pulang";
+        }
+        cap.mode = mode;
+
+        $("confirm-hello").textContent = "Halo " + (cap.user ? cap.user.nama : "");
+        $("photo-preview").src = cap.photo || "";
+        const isQ = mode === "confirm" || mode === "confirm-ya";
+        $("screen-confirm").classList.toggle("is-confirm", isQ || mode === "pulang-awal");
+        $("confirm-label").textContent = isQ ? "Status" : "Absen sebagai";
+        if (isQ) {
+            $("confirm-badge").textContent = "PANGGILAN LEMBUR?";
+            $("confirm-badge").className = "badge lembur";
+        } else {
+            setBadge("confirm-badge", n.action);
+        }
+
+        const rows = [];
+        if (n.status) rows.push(["Status", statusText(n.status, n)]);
+        rows.push(["Lokasi", state.location], ["Waktu", new Date().toLocaleString("id-ID")], ["Terakhir", n.lastText]);
+        renderRows("confirm-detail", rows);
+
+        // Catatan kuning
+        let note = "", kind = "";
+        if (mode === "masuk") {
+            const parts = [];
+            if (n.autoPulangKemarin) parts.push("Kemarin kamu lupa absen PULANG. Sistem mencatat pulang " + n.autoPulangKemarin +
+                " (jam kerja biasa, bukan lembur). Kalau pulangnya lebih lambat, lapor ke Admin hari ini.");
+            const sn = statusNote(n);
+            if (sn) parts.push(sn);
+            note = parts.join(" ");
+            kind = n.status === "Telat" || n.autoPulangKemarin ? "warn" : "";
+        } else if (mode === "pulang-awal") {
+            note = "Jadwal pulang kamu " + jamTitik(n.jadwalPulang) + ". Sekarang baru " +
+                new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + ". Yakin mau absen PULANG?";
+            kind = "warn";
+        } else if (mode === "pulang-lembur") {
+            note = (n.libur ? "Hari libur: semua jam dihitung lembur." : "Ini sesi panggilan lembur.") +
+                " Pilih PULANG + LEMBUR supaya jamnya dihitung.";
+            kind = "warn";
+        }
+        showNote("confirm-note", note, kind);
+
+        toggle("confirm-question", isQ);
+        $("question-text").textContent = n.message || "";
+        toggle("pemanggil-wrap", mode === "confirm-ya");
+        $("pemanggil").classList.remove("invalid");
+        if (mode !== "confirm-ya") $("pemanggil").value = "";
+
+        // Tombol
+        const sub = $("btn-submit"), alt = $("btn-alt"), lem = $("btn-lembur");
+        sub.className = "accent big"; alt.className = "outline big"; lem.className = "lembur big";
+        sub.style.order = 1; alt.style.order = 2; lem.style.order = 3;
+        toggle("btn-alt", false);
+        toggle("btn-lembur", false);
+        const adaBatal = !isQ && mode !== "pulang-awal";
+        toggle("btn-cancel-confirm", adaBatal);
+        $("btn-retake").parentElement.style.gridTemplateColumns = adaBatal ? "" : "1fr";
+        const est = n.estimasi;
+        if (mode === "masuk") {
+            sub.textContent = "ABSEN MASUK";
+        } else if (mode === "pulang") {
+            sub.textContent = "PULANG";
+            toggle("btn-lembur", true);
+        } else if (mode === "pulang-awal") {
+            sub.textContent = "SAYA CUMA CEK, BATAL";
+            alt.textContent = "YA, PULANG SEKARANG";
+            toggle("btn-alt", true);
+            toggle("btn-lembur", !!(est && est.total > 0));
+        } else if (mode === "pulang-lembur") {
+            sub.textContent = "PULANG TANPA LEMBUR";
+            sub.className = "outline big";
+            lem.className = "lembur big utama";
+            lem.style.order = 0;
+            toggle("btn-lembur", true);
+        } else if (mode === "confirm") {
+            sub.textContent = "TIDAK, CUMA CEK / KEPENCET";
+            alt.textContent = "YA, SAYA DIPANGGIL LEMBUR";
+            alt.className = "lembur big";
+            toggle("btn-alt", true);
+        } else if (mode === "confirm-ya") {
+            sub.textContent = "ABSEN MASUK LEMBUR";
+            alt.textContent = "TIDAK JADI";
+            toggle("btn-alt", true);
+        }
+        lem.textContent = "PULANG + LEMBUR";
+        toggle("confirm-error", false);
+        confirmButtons().forEach(b => b.disabled = false);
+        toggle("confirm-loading", false);
+        toggle("confirm-content", true);
+    }
+
+    $("btn-submit").addEventListener("click", () => {
+        const cap = state.capture;
+        if (!cap || !cap.next) return;
+        const mode = cap.mode;
+        if (mode === "confirm") return cancelConfirm("Bukan panggilan lembur (cuma cek / kepencet)");
+        if (mode === "pulang-awal") return cancelConfirm("Cuma cek, belum jam pulang");
+        if (mode === "confirm-ya") {
+            const p = $("pemanggil").value.trim();
+            if (p.length < 2) {
+                showError("confirm-error", "Isi dulu siapa yang memanggil lembur.");
+                $("pemanggil").classList.add("invalid");
+                $("pemanggil").focus();
+                return;
+            }
+            return sendAbsen({ panggilan: true, pemanggil: p }, { btn: $("btn-submit") });
+        }
+        sendAbsen({}, { btn: $("btn-submit") });
+    });
+
+    $("btn-alt").addEventListener("click", () => {
+        const cap = state.capture;
+        if (!cap) return;
+        if (cap.mode === "confirm") { cap.mode = "confirm-ya"; renderConfirm(); $("pemanggil").focus(); return; }
+        if (cap.mode === "confirm-ya") { cap.mode = "confirm"; renderConfirm(); return; }
+        if (cap.mode === "pulang-awal") return sendAbsen({}, { btn: $("btn-alt") });
+    });
+    $("pemanggil").addEventListener("input", () => { $("pemanggil").classList.remove("invalid"); toggle("confirm-error", false); });
+
+    function showError(id, text) {
+        $(id).textContent = text;
+        toggle(id, true);
+        $(id).scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+
+    function spinner() {
+        const s = document.createElement("span");
+        s.className = "btn-spin";
+        return s;
+    }
+
+    /** Kirim absen. extra: { panggilan, pemanggil, lembur }. Satu requestId per foto (aman dikirim ulang). */
+    async function sendAbsen(extra, opts = {}) {
         if (state.submitting || !state.capture || !state.capture.photo) return;
         const cap = state.capture;
         state.submitting = true;
-        const btn = $("btn-submit");
-        const controls = [btn, $("btn-retake"), $("btn-cancel-confirm")];
+        const isL = !!extra.lembur;
+        const btn = isL ? $("btn-lembur-kirim") : (opts.btn || $("btn-submit"));
+        const controls = isL ? [$("btn-lembur-kirim"), $("btn-lembur-batal"), $("btn-foto-kamera"), $("btn-foto-galeri")] : confirmButtons();
         controls.forEach(b => b.disabled = true);
-        const label = "ABSEN " + String(cap.action || "").toUpperCase();
+        if (isL) { $("lembur-kerja").disabled = true; $("lembur-thumbs").classList.add("locked"); toggle("lembur-sending", true); }
+        const oldLabel = btn.textContent;
         btn.classList.add("busy");
         const t0 = Date.now();
-        const tick = () => btn.replaceChildren(spinner(), document.createTextNode("MENGIRIM " + Math.round((Date.now() - t0) / 1000) + " dtk"));
+        const tick = () => btn.replaceChildren(spinner(), document.createTextNode(
+            (isL ? "MENGIRIM LEMBUR " : "MENGIRIM ") + Math.round((Date.now() - t0) / 1000) + " dtk"));
         tick();
         const timer = setInterval(tick, 1000);
-        toggle("confirm-error", false);
+        toggle(isL ? "lembur-error" : "confirm-error", false);
+        if (opts.autoIgnore) {
+            show("confirm");
+            toggle("confirm-loading", true);
+            toggle("confirm-content", false);
+        }
+        const restore = (label) => {
+            controls.forEach(b => b.disabled = false);
+            btn.textContent = label || oldLabel;
+            if (isL) updateLemburChecks();
+        };
 
         try {
             const out = await api("submit", {
-                requestId: cap.requestId,   // sama saat KIRIM ULANG -> server tidak mencatat dobel
+                requestId: cap.requestId,
                 qr: cap.qr,
                 photo: cap.photo.split(",")[1],
                 lat: state.coords.lat,
                 lng: state.coords.lng,
                 accuracy: state.coords.accuracy,
-                gps: { samples: state.coords.samples, uniquePos: state.coords.uniquePos, uniqueAcc: state.coords.uniqueAcc }
-            }, 60000);
+                gps: { samples: state.coords.samples, uniquePos: state.coords.uniquePos, uniqueAcc: state.coords.uniqueAcc },
+                ...extra
+            }, isL ? 150000 : 60000);
             if (state.capture !== cap) return;
 
             if (out.ok && out.saved) {
-                const rows = [["Nama", out.nama], ["Jam", out.waktu], ["Lokasi", out.lokasi]];
-                if (out.status) rows.push(["Status", out.status]);
-                if (out.keterangan) rows.push(["Keterangan", out.keterangan]);
-                let note = "";
-                if (out.jenis === "Masuk") {
-                    note = "Kamu sudah MASUK jam " + out.waktu.split(" ")[1].slice(0, 5) + ". Tidak perlu scan lagi sampai pulang.";
-                    if (/^Telat/.test(out.status || "")) note += " Kalau ada alasan telat, sampaikan ke koordinator.";
+                clearDraft();
+                const rows = [["Nama", out.nama], ["Jam", out.waktu], ["Lokasi", out.lokasi], ["Status", statusText(out.status, cap.next)]];
+                const notes = [];
+                if (out.lembur) {
+                    const l = out.lembur;
+                    const parts = [];
+                    if (l.pagi) parts.push("pagi " + l.pagi + " jam");
+                    if (l.sore) parts.push("sore " + l.sore + " jam");
+                    if (l.libur) parts.push("hari libur " + l.libur + " jam");
+                    rows.push(["Lembur diajukan", (l.total || 0) + " jam" + (parts.length ? " (" + parts.join(", ") + ")" : "")]);
+                    rows.push(["Status lembur", "Menunggu disetujui"]);
+                    state.waShare = buildWaShare(out, extra.lembur);
+                } else if (isL) {
+                    notes.push("Lembur TIDAK ikut tercatat karena absen PULANG kamu sudah masuk lebih dulu. Lapor ke Pak Ahmad/Admin supaya lemburnya diinput manual.");
                 }
-                showResult(true, "Absen " + out.jenis.toUpperCase() + " Tercatat", rows, true, note);
+                if (out.jenis === "Masuk") {
+                    notes.push("Kamu sudah MASUK jam " + out.waktu.split(" ")[1].slice(0, 5) + ". Tidak perlu scan lagi sampai pulang.");
+                    if (out.autoPulangKemarin) notes.unshift("Kemarin " + out.autoPulangKemarin + " kamu lupa absen PULANG: dicatat jam kerja biasa, bukan lembur. Kalau pulangnya lebih lambat, lapor ke Admin hari ini.");
+                }
+                showResult(true, "Absen " + out.jenis.toUpperCase() + " Tercatat", rows, !out.lembur, false, notes.join(" "));
+            } else if (out.ok && out.lemburError) {
+                // ditolak server: tetap di form lembur, isian & foto tidak hilang
+                restore();
+                if (state.screen !== "lembur") show("lembur");
+                showError("lembur-error", out.message);
+            } else if (out.ok && out.needConfirm) {
+                // server minta konfirmasi panggilan lembur (data di layar sudah lama)
+                cap.next = { kind: "confirm", message: out.message, lastText: cap.next ? cap.next.lastText : "", lemburRule: cap.next && cap.next.lemburRule };
+                cap.mode = "confirm";
+                restore();
+                show("confirm");
+                renderConfirm();
             } else if (out.ok) {
+                clearDraft();
                 const rows = out.nama ? [["Nama", out.nama]] : [];
-                showResult(false, out.message, rows, false);
+                showResult(!!out.ignored, out.message, rows, !!out.ignored, !!out.ignored);
             } else {
                 throw new Error(out.error || "Gagal menyimpan absen");
             }
         } catch (err) {
             if (state.capture !== cap) return;
-            $("confirm-error").textContent = err.message;
-            toggle("confirm-error", true);
-            controls.forEach(b => b.disabled = false);
-            btn.textContent = "KIRIM ULANG";
+            if (opts.autoIgnore) {
+                showResult(false, "Gagal mengirim", [["Keterangan", err.message]], false);
+            } else {
+                restore(oldLabel.indexOf("KIRIM ULANG") === -1 && !isL ? oldLabel : null);
+                if (isL) btn.textContent = "KIRIM ULANG PULANG + LEMBUR";
+                showError(isL ? "lembur-error" : "confirm-error", err.message);
+            }
         } finally {
             clearInterval(timer);
             btn.classList.remove("busy");
-            if (btn.querySelector(".btn-spin")) btn.textContent = label;
+            if (isL) { $("lembur-kerja").disabled = false; $("lembur-thumbs").classList.remove("locked"); toggle("lembur-sending", false); }
             state.submitting = false;
         }
+    }
+
+    // TIDAK / BATAL / cuma cek -> hanya dicatat di Log Aktivitas, lalu kembali ke beranda tanpa kalibrasi ulang
+    function cancelConfirm(reason) {
+        const cap = state.capture;
+        if (cap && cap.next && typeof reason === "string") {
+            api("cancel", { qr: cap.qr, reason, lokasi: state.location,
+                accuracy: state.coords ? state.coords.accuracy : "" }).catch(() => {});
+        }
+        goHome({ keepLocation: true });
+    }
+
+    // ===================== FORM LEMBUR =====================
+    function openLemburForm(restored) {
+        const cap = state.capture;
+        if (!cap || !cap.user) return;
+        if (!restored && state.lemburFor !== cap.requestId) {
+            // isian dikosongkan hanya untuk absen (foto) yang baru; KEMBALI lalu masuk lagi tidak menghapus apa pun
+            state.lemburPhotos = [];
+            $("lembur-kerja").value = "";
+        }
+        state.lemburFor = cap.requestId;
+        $("lembur-hello").textContent = cap.user.nama;
+        const r = lemburRule(), n = cap.next || {};
+        $("lembur-rule").textContent = `Ambil foto saat MULAI lembur dan saat SELESAI. Minimal ${r.minFoto} foto, foto pertama dan terakhir berjarak minimal ${r.jarak} menit.`;
+        const est = n.estimasi;
+        if (est) {
+            const parts = [];
+            if (est.pagi) parts.push("pagi " + est.pagi + " jam");
+            if (est.sore) parts.push("sore " + est.sore + " jam");
+            if (est.libur) parts.push("hari libur " + est.libur + " jam");
+            showNote("lembur-estimasi", est.total > 0
+                ? "Perkiraan lembur kalau pulang sekarang: " + est.total + " jam (" + parts.join(", ") + "). Dibulatkan ke bawah per 30 menit."
+                : "Belum ada jam lembur (kurang dari 30 menit di luar jadwal" + (n.jadwalPulang ? ", jadwal pulang " + jamTitik(n.jadwalPulang) : "") +
+                  "). Tekan KEMBALI lalu pilih PULANG biasa.", est.total > 0 ? "" : "warn");
+        } else showNote("lembur-estimasi", "");
+        toggle("lembur-error", false);
+        $("lembur-kerja").classList.remove("invalid");
+        [$("btn-lembur-batal"), $("btn-foto-kamera"), $("btn-foto-galeri")].forEach(b => b.disabled = false);
+        $("btn-lembur-kirim").textContent = "KIRIM PULANG + LEMBUR";
+        if (!restored) showNote("lembur-pulih", "");
+        renderThumbs();
+        show("lembur");
+    }
+
+    $("btn-lembur").addEventListener("click", () => openLemburForm(false));
+    $("btn-lembur-batal").addEventListener("click", () => {
+        saveDraft();
+        show("confirm");
+        renderConfirm();
+    });
+
+    function pilihFoto(inputId) {
+        saveDraft();   // HP murah bisa memuat ulang halaman saat kamera dibuka: isian disimpan dulu
+        if (face.detector) { try { face.detector.close(); } catch (e) {} face.detector = null; }   // bebaskan memori
+        $(inputId).click();
+    }
+    $("btn-foto-kamera").addEventListener("click", () => pilihFoto("input-kamera"));
+    $("btn-foto-galeri").addEventListener("click", () => pilihFoto("input-galeri"));
+    ["input-kamera", "input-galeri"].forEach(id => $(id).addEventListener("change", e => {
+        const files = Array.from(e.target.files || []);
+        e.target.value = "";
+        if (files.length) addLemburFiles(files);
+    }));
+    $("lembur-kerja").addEventListener("input", () => { $("lembur-kerja").classList.remove("invalid"); updateLemburChecks(); });
+    $("lembur-kerja").addEventListener("blur", saveDraft);
+
+    async function addLemburFiles(files) {
+        const cap = state.capture;
+        if (!cap || !cap.user) return;
+        const max = lemburRule().max;
+        let dropped = 0;
+        toggle("lembur-error", false);
+        state.processing++;
+        updateLemburChecks();
+        try {
+            for (const f of files) {
+                if (state.capture !== cap) return;
+                if (state.lemburPhotos.length >= max) { dropped++; continue; }
+                try {
+                    if (/hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name || "")) {
+                        throw new Error("format HEIC tidak didukung. Ubah setelan kamera ke JPG, atau pakai tombol AMBIL FOTO.");
+                    }
+                    const ex = await exifTime(f);
+                    const time = ex || f.lastModified || Date.now();
+                    const data = await stampLemburPhoto(f, time, cap);
+                    if (state.capture !== cap) return;
+                    state.lemburPhotos.push({ data, time, src: ex ? "exif" : "file" });
+                } catch (err) {
+                    showError("lembur-error", "Foto tidak bisa dibaca: " + err.message);
+                }
+            }
+        } finally {
+            state.processing = Math.max(0, state.processing - 1);
+        }
+        if (state.capture !== cap) return;
+        if (dropped) showError("lembur-error", `Maksimal ${max} foto. ${dropped} foto tidak ditambahkan.`);
+        state.lemburPhotos.sort((a, b) => a.time - b.time);
+        renderThumbs();
+        saveDraft();
+    }
+
+    /** Jam foto dari EXIF (DateTimeOriginal) kalau ada; lebih bisa dipercaya daripada tanggal file. */
+    async function exifTime(file) {
+        try {
+            const buf = await file.slice(0, 131072).arrayBuffer();
+            const v = new DataView(buf);
+            if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return null;
+            let o = 2;
+            while (o + 10 < v.byteLength) {
+                const marker = v.getUint16(o), len = v.getUint16(o + 2);
+                if ((marker & 0xFF00) !== 0xFF00) break;
+                if (marker === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {   // "Exif"
+                    const t = o + 10;
+                    const le = v.getUint16(t) === 0x4949;
+                    const u16 = p => v.getUint16(t + p, le), u32 = p => v.getUint32(t + p, le);
+                    const ifd = off => {
+                        const tags = {}, cnt = u16(off);
+                        for (let i = 0; i < cnt && i < 200; i++) {
+                            const e = off + 2 + i * 12;
+                            tags[u16(e)] = { type: u16(e + 2), count: u32(e + 4), val: u32(e + 8), at: e + 8 };
+                        }
+                        return tags;
+                    };
+                    const str = tag => {
+                        if (!tag || tag.type !== 2) return null;
+                        const off = tag.count > 4 ? tag.val : tag.at;
+                        let s = "";
+                        for (let i = 0; i < tag.count - 1 && i < 40; i++) s += String.fromCharCode(v.getUint8(t + off + i));
+                        return s;
+                    };
+                    const ifd0 = ifd(u32(4));
+                    let s = null;
+                    if (ifd0[0x8769]) { const exif = ifd(ifd0[0x8769].val); s = str(exif[0x9003]) || str(exif[0x9004]); }
+                    s = s || str(ifd0[0x0132]);
+                    const m = s && s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+                    if (!m || +m[1] < 2020) return null;
+                    const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+                    return isNaN(d.getTime()) ? null : d.getTime();
+                }
+                o += 2 + len;
+            }
+        } catch (e) {}
+        return null;
+    }
+
+    function fmtFotoTime(ms) {
+        const d = new Date(ms);
+        return d.toLocaleDateString("id-ID", { day: "2-digit", month: "2-digit" }) + " " +
+            d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function renderThumbs() {
+        const box = $("lembur-thumbs");
+        box.replaceChildren();
+        const r = lemburRule();
+        state.lemburPhotos.forEach((p, i) => {
+            const d = document.createElement("div");
+            d.className = "thumb";
+            const img = document.createElement("img");
+            img.src = p.data;
+            img.alt = "Foto lembur " + (i + 1);
+            const cap = document.createElement("span");
+            cap.textContent = fmtFotoTime(p.time);
+            const del = document.createElement("button");
+            del.type = "button";
+            del.textContent = "✕";
+            del.setAttribute("aria-label", "Hapus foto " + (i + 1));
+            del.addEventListener("click", () => {
+                if (state.submitting || !confirm("Hapus foto " + (i + 1) + "?")) return;
+                state.lemburPhotos.splice(i, 1);
+                renderThumbs();
+                saveDraft();
+            });
+            d.append(img, cap, del);
+            box.appendChild(d);
+        });
+        for (let i = state.lemburPhotos.length; i < r.minFoto; i++) {
+            const d = document.createElement("div");
+            d.className = "thumb empty";
+            d.textContent = "Foto " + (i + 1);
+            box.appendChild(d);
+        }
+        $("lembur-foto-label").textContent = `Foto kerja (${state.lemburPhotos.length}/${r.max})`;
+        updateLemburChecks();
+    }
+
+    /** Daftar syarat yang langsung terlihat (✔ / ✖) + status tombol. */
+    function updateLemburChecks() {
+        const r = lemburRule();
+        const photos = state.lemburPhotos;
+        const kerjaOk = $("lembur-kerja").value.trim().length >= 5;
+        const span = photos.length >= 2 ? Math.floor((photos[photos.length - 1].time - photos[0].time) / 60000) : 0;
+        const items = [
+            [kerjaOk, "Pekerjaan lembur diisi"],
+            [photos.length >= r.minFoto, `Foto: ${photos.length} dari minimal ${r.minFoto}`],
+            [r.jarak <= 0 || span >= r.jarak, `Jarak foto pertama–terakhir: ${span} dari minimal ${r.jarak} menit`]
+        ];
+        const ul = $("lembur-checklist");
+        ul.replaceChildren();
+        items.forEach(([ok, text]) => {
+            const li = document.createElement("li");
+            li.className = ok ? "ok" : "no";
+            li.textContent = (ok ? "✔ " : "✖ ") + text;
+            ul.appendChild(li);
+        });
+        const n = state.capture && state.capture.next;
+        const nolJam = !!(n && n.estimasi && !(n.estimasi.total > 0));
+        const full = photos.length >= r.max;
+        toggle("lembur-proses", state.processing > 0);
+        if (!state.submitting) {
+            $("btn-lembur-kirim").disabled = state.processing > 0 || nolJam;
+            $("btn-foto-kamera").disabled = full;
+            $("btn-foto-galeri").disabled = full;
+        }
+    }
+
+    function loadImage(file) {
+        return new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("format foto tidak didukung (pakai JPG)")); };
+            img.src = url;
+        });
+    }
+
+    /** Foto lembur: diperkecil + cap pendek (nama, jam foto, lokasi, LEMBUR) + logo. */
+    async function stampLemburPhoto(file, time, cap) {
+        const img = await loadImage(file);
+        const s = Math.min(1, LEMBUR_FOTO_SIZE / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.naturalWidth * s);
+        c.height = Math.round(img.naturalHeight * s);
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        const fs = Math.max(14, Math.round(c.width / 30));
+        const pad = Math.round(fs * 0.5);
+        const u = cap.user;
+        const lines = [
+            "LEMBUR · " + u.nama,
+            new Date(time).toLocaleString("id-ID", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " · " + (state.location || "")
+        ];
+        const barH = lines.length * (fs + pad) + pad;
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.fillRect(0, c.height - barH, c.width, barH);
+        ctx.fillStyle = "#fff";
+        ctx.font = fs + "px sans-serif";
+        ctx.textBaseline = "top";
+        lines.forEach((t, i) => ctx.fillText(t, pad, c.height - barH + pad + i * (fs + pad), c.width - pad * 2));
+        drawWatermark(ctx, c.width, pad);
+        return c.toDataURL("image/jpeg", LEMBUR_FOTO_QUALITY);
+    }
+
+    $("btn-lembur-kirim").addEventListener("click", () => {
+        const kerja = $("lembur-kerja").value.trim();
+        const photos = state.lemburPhotos;
+        const r = lemburRule();
+        let err = "";
+        if (kerja.length < 5) {
+            err = "Tulis pekerjaan lemburnya apa saja (minimal 1 kalimat).";
+            $("lembur-kerja").classList.add("invalid");
+            $("lembur-kerja").focus();
+        } else if (photos.length < r.minFoto) err = `Tambah foto: minimal ${r.minFoto} foto kerja.`;
+        else {
+            const span = (photos[photos.length - 1].time - photos[0].time) / 60000;
+            if (r.jarak > 0 && span < r.jarak) err = `Foto pertama dan terakhir baru berjarak ${Math.floor(span)} menit, minimal ${r.jarak} menit. ` +
+                "Kalau lupa foto saat mulai lembur: tekan KEMBALI, pilih PULANG biasa, lalu lapor ke Pak Ahmad/Admin di grup WA supaya lemburnya diinput manual.";
+        }
+        if (err) return showError("lembur-error", err);
+        saveDraft();
+        sendAbsen({ lembur: { pekerjaan: kerja, photos: photos.map(p => p.data.split(",")[1]), times: photos.map(p => p.time),
+            sumberJam: photos.map(p => p.src) } });
+    });
+
+    // ===================== DRAF FORM LEMBUR (tahan muat ulang halaman) =====================
+    const DRAFT_KEY = "absensi_draft_lembur";
+    const DRAFT_MAX_AGE_MS = 45 * 60 * 1000;
+
+    function saveDraft() {
+        const cap = state.capture;
+        if (!cap || !cap.user || !cap.photo || state.screen === "result") return;
+        const base = {
+            ts: Date.now(),
+            cap: { qr: cap.qr, photo: cap.photo, requestId: cap.requestId, user: cap.user, next: cap.next },
+            coords: state.coords, location: state.location, kerja: $("lembur-kerja").value
+        };
+        try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...base, photos: state.lemburPhotos })); }
+        catch (e) { try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...base, photos: [] })); } catch (e2) {} }
+    }
+    function clearDraft() { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {} }
+
+    /** Halaman dimuat ulang (HP kehabisan memori saat kamera dibuka)? Pulihkan form lembur. */
+    function restoreDraft() {
+        let d = null;
+        try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch (e) {}
+        if (!d || !d.cap || !d.coords || Date.now() - d.ts > DRAFT_MAX_AGE_MS) { clearDraft(); return false; }
+        state.capture = { ...d.cap, counting: false, frame: null, mode: null };
+        state.coords = d.coords;
+        state.location = d.location;
+        state.lemburPhotos = d.photos || [];
+        state.lemburFor = d.cap.requestId;
+        $("lembur-kerja").value = d.kerja || "";
+        openLemburForm(true);
+        showNote("lembur-pulih", "Form lembur dipulihkan setelah halaman dimuat ulang. Cek lagi foto dan isiannya, lalu kirim.", "");
+        return true;
+    }
+
+    // ===================== KIRIM KE GRUP WA =====================
+    function dataUrlToFile(dataUrl, name) {
+        const bin = atob(dataUrl.split(",")[1]);
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return new File([arr], name, { type: "image/jpeg" });
+    }
+
+    function buildWaShare(out, lembur) {
+        const l = out.lembur;
+        const text = [
+            "*LAPORAN LEMBUR*",
+            "Nama: " + out.nama,
+            "Tanggal: " + out.waktu.split(" ")[0],
+            "Jam: " + l.masuk + " - " + l.pulang,
+            "Lokasi: " + out.lokasi,
+            "Lembur diajukan: " + l.total + " jam",
+            "Pekerjaan: " + lembur.pekerjaan,
+            "Status: menunggu disetujui"
+        ].join("\n");
+        const files = state.lemburPhotos.map((p, i) => dataUrlToFile(p.data, "lembur-" + (i + 1) + ".jpg"));
+        return { text, files, tapped: false };
+    }
+
+    $("btn-wa").addEventListener("click", async () => {
+        const w = state.waShare;
+        if (!w) return;
+        w.tapped = true;
+        // share() dipanggil langsung (butuh sentuhan pengguna yang masih "segar"); salin teks berjalan bersamaan
+        let copied = false;
+        const clip = navigator.clipboard && navigator.clipboard.writeText
+            ? navigator.clipboard.writeText(w.text).then(() => { copied = true; }, () => {}) : Promise.resolve();
+        if (navigator.share && navigator.canShare) {
+            let bisa = false;
+            try { bisa = navigator.canShare({ files: w.files, text: w.text }); } catch (e) {}
+            if (bisa) {
+                try {
+                    await navigator.share({ files: w.files, text: w.text });
+                    $("wa-hint").textContent = "Sudah dibagikan. Pastikan masuk ke grup 'Absen dan lembur MDU'.";
+                    return;
+                } catch (e) {
+                    if (e && e.name === "AbortError") return;
+                }
+            }
+        }
+        await clip;
+        $("wa-hint").textContent = "HP ini tidak bisa melampirkan foto otomatis. Di WhatsApp, pilih grup 'Absen dan lembur MDU', " +
+            "lalu lampirkan " + w.files.length + " foto lembur dari galeri secara manual." + (copied ? " Teks laporan juga sudah tersalin." : "");
+        location.href = "https://wa.me/?text=" + encodeURIComponent(w.text);
     });
 
     $("btn-retake").addEventListener("click", openCamera);
-    $("btn-cancel-confirm").addEventListener("click", () => goHome({ keepLocation: true }));
+    $("btn-cancel-confirm").addEventListener("click", () => cancelConfirm(state.capture && state.capture.next && state.capture.next.kind === "confirm" ? "Batal di pertanyaan panggilan lembur" : null));
     $("btn-cancel-loading").addEventListener("click", () => goHome({ keepLocation: true }));
 
     // ===================== HASIL =====================
-    function showResult(success, title, rows, autoNext, note) {
+    function showResult(success, title, rows, autoNext, info, note) {
         show("result");
         state.capture = null;
+        const wa = !!(success && state.waShare);
+        toggle("btn-wa", wa);
+        toggle("wa-hint", wa);
+        if (wa) $("wa-hint").textContent = "Tekan tombol hijau di bawah → pilih WhatsApp → grup 'Absen dan lembur MDU' → Kirim. Lembur baru dihitung setelah disetujui Pak Ahmad/Admin.";
         const icon = $("result-icon");
-        icon.textContent = success ? "✔" : "✖";
+        icon.textContent = info ? "i" : success ? "✔" : "✖";
         icon.className = "big-icon " + (success ? "icon-ok" : "icon-err");
-        toggle("result-tag", success);
+        toggle("result-tag", success && !info);
         $("result-title").textContent = title;
         $("result-title").className = success ? "msg-ok" : "msg-err";
         renderRows("result-detail", rows);
         toggle("result-detail", rows.length > 0);
-        showNote("result-note", note || "", false);
+        showNote("result-note", note || "", "");
         $("btn-result-next").textContent = success ? "SCAN LAGI" : "SCAN ULANG";
+        $("btn-result-next").className = wa ? "outline" : "accent";
 
         stopCountdown();
-        if (autoNext && NEXT_SCAN_SECONDS > 0) {
-            let left = NEXT_SCAN_SECONDS;
-            const tick = () => { $("result-countdown").textContent = `Kamera terbuka lagi dalam ${left} detik...`; };
-            tick();
-            toggle("result-countdown", true);
-            state.countdown = setInterval(() => {
-                if (document.hidden) return;   // halaman ditinggal: hitungan berhenti, kamera tidak dibuka di belakang
-                left--;
-                if (left <= 0) { stopCountdown(); openCamera(); } else tick();
-            }, 1000);
-        }
+        if (autoNext && !wa && NEXT_SCAN_SECONDS > 0) startAutoNext();
     }
 
-    $("btn-result-next").addEventListener("click", openCamera);
-    $("btn-result-home").addEventListener("click", () => goHome({ keepLocation: true }));
+    function startAutoNext() {
+        let left = NEXT_SCAN_SECONDS;
+        const tick = () => { $("result-countdown").textContent = `Kamera terbuka lagi dalam ${left} detik...`; };
+        tick();
+        toggle("result-countdown", true);
+        state.countdown = setInterval(() => {
+            if (document.hidden) return;   // halaman ditinggal: hitungan berhenti, tidak membuka kamera di belakang
+            left--;
+            if (left <= 0) { stopCountdown(); openCamera(); } else tick();
+        }, 1000);
+    }
+
+    $("btn-result-next").addEventListener("click", () => {
+        if (state.waShare && !state.waShare.tapped && !confirm("Laporan lembur belum dikirim ke grup WA. Tetap lanjut?")) return;
+        openCamera();
+    });
+    $("btn-result-home").addEventListener("click", () => {
+        if (state.waShare && !state.waShare.tapped && !confirm("Laporan lembur belum dikirim ke grup WA. Yakin selesai?")) return;
+        goHome({ keepLocation: true });
+    });
 
     // ===================== JAM DI HEADER =====================
     function tickClock() {
@@ -1200,7 +1876,7 @@
     setInterval(tickClock, 1000);
 
     // ===================== MULAI =====================
-    goHome();
+    if (!restoreDraft()) goHome();
 </script>
 </body>
 </html>
